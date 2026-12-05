@@ -11,9 +11,13 @@ Figures (vector PDF plus 300-dpi PNG, 180 mm wide):
                     component removals and the calibration cohorts (skipped until summary.json has P3)
   fig-noise         seed spread and CPU/GPU agreement (a third panel appears once the same-seed
                     GPU repeats exist)
+  fig-maps          one lung, BCC and HER2ST tissue under its reference, PCA50, the same-graph mean and
+                    Tessera-ST: row a of each supplementary map figure, drawn with that figure's helpers
 
 Inputs are read-only: results/revision-r3/{W1, W1b, W2, W3, W6, summary} and, when present,
-W4/{scores, selection, counterparts}.csv with summary/p3_units.csv, and W4/gpu_repeats/gpu_repeats.csv.
+W4/{scores, selection, counterparts}.csv with summary/p3_units.csv, and W4/gpu_repeats/gpu_repeats.csv;
+fig-maps reads the calibration inputs, saved fits and hardening partitions through revision-r1's
+r1_statistical (data/, results/, validation/validation-extension/results/).
 Regret is computed with the frozen prepare_freeze.regret_table and
 rule_choice. Every number printed on a figure is compared with summary/revision-r3-macros.tex before
 the figure is saved; a disagreement stops the build. Layout reuses the revision-1 style module
@@ -73,7 +77,7 @@ for _protected in (R3, PROJECT / 'data', PROJECT / 'data-r3'):
 
 W = 180 / 25.4 * 72  # 180 mm canvas, in points
 NAMES = ['fig-concept', 'fig-diagnostics', 'fig-construction', 'fig-prospective', 'fig-mechanism', 'fig-encoders',
-         'fig-noise']
+         'fig-noise', 'fig-maps']
 NOISE_PANEL_C = 'fig-noise-panel-c.tex'
 
 
@@ -126,7 +130,7 @@ CHOICE_LABEL = {'rule': 'Rule', 'no smoothing': 'No\nsmoothing', 'k=6': 'k = 6',
 CHOICE_MACRO = {'rule': 'Rule', 'no smoothing': 'None', 'k=6': 'Six', 'k=30': 'Thirty', 'k=200': 'TwoHundred'}
 PAIRINGS = [('kmeans', 'kmeans'), ('kmeans', 'leiden'), ('leiden', 'kmeans'), ('leiden', 'leiden')]
 PAIRING_LABEL = ['K/K', 'K/L', 'L/K', 'L/L']
-SELECTION_TARGETS = [('NSCLC', 'primary', 'NSCLC regions', 'Lung'), ('BCC', 'primary', 'BCC cell types', 'Bcc'),
+SELECTION_TARGETS = [('NSCLC', 'primary', 'Lung regions', 'Lung'), ('BCC', 'primary', 'BCC cell types', 'Bcc'),
                      ('HER2ST', 'all', 'HER2ST all labels', 'Her'),
                      ('HER2ST', 'boundary_T1', 'HER2ST tumour/non-tumour', 'Tumor')]
 DEPTHS = [1, 2, 3, 4, 8]
@@ -193,14 +197,16 @@ def provenance_handles(classes=PROVENANCE, counts=None):
                    label=PROV_NAME[c] + (f' ({counts[c]})' if counts else '')) for c in classes]
 
 
-def cohort_handles(calibration=True, coloured=False, counts=None):
+def cohort_handles(calibration=True, coloured=False, counts=None, short=False):
+    """Marker key: the filled calibration circle and the open shapes of the prospective cohorts (short: cohort
+    names only, for keys whose figure says elsewhere that open shapes are prospective)."""
     handles = []
     if calibration:
         handles.append(Line2D([0], [0], marker='o', ls='', color='#6f6f6f', markeredgewidth=0, markersize=5.2,
                               label='Calibration'))
     for c in NEW:
         marker = MARKER[c]
-        label = f'Prospective: {COHORT_NAME[c].lower()}' if calibration else COHORT_NAME[c]
+        label = f'Prospective: {COHORT_NAME[c].lower()}' if calibration and not short else COHORT_NAME[c]
         if counts:
             label += f' ({counts[c]} {COHORT_UNIT[c]})'
         handles.append(Line2D([0], [0], marker=marker, ls='', markerfacecolor='white',
@@ -242,13 +248,39 @@ def corner_note(ax, x, y, text, ha='right', va='bottom'):
     return ax.text(x, y, text, transform=ax.transAxes, ha=ha, va=va, fontsize=NOTE, color=INK, linespacing=1.25)
 
 
+def title_key(cv, handles, x_right, y, **kwargs):
+    """A one-row key on a panel's header line, right-aligned at x_right, its text on the title baseline."""
+    options = dict(loc='center right', ncol=len(handles), frameon=False, fontsize=LEGEND, columnspacing=1.4,
+                   handletextpad=.35, borderaxespad=0, borderpad=0)
+    options.update(kwargs)
+    anchor = y + BASELINE - .3 * options['fontsize']   # first guess: a row is centred about 0.3 em above its baseline
+    legend = cv.fig.legend(handles=handles, bbox_to_anchor=(cv.fx(x_right), cv.fy(anchor)),
+                           bbox_transform=cv.fig.transFigure, **options)
+    cv.fig.canvas.draw()   # then measure the drawn baseline and move the row onto the title's
+    renderer = cv.fig.canvas.get_renderer()
+    text = legend.get_texts()[0]
+    _, _, descent = renderer.get_text_width_height_descent(text.get_text(), text.get_fontproperties(), ismath=False)
+    drawn = cv.H - (text.get_window_extent(renderer).y0 + descent) * 72 / cv.fig.dpi
+    legend.set_bbox_to_anchor((cv.fx(x_right), cv.fy(anchor + y + BASELINE - drawn)), transform=cv.fig.transFigure)
+    return legend
+
+
 def sub_title(cv, ax, y, text):
     """A short title on the header baseline, left-aligned with its own axes."""
     return cv.text(ax.get_position().x0 * cv.W, y + BASELINE, text, size=TITLE, gid='panel-title')
 
 
-def save(cv, name, plot_data):
-    """Audit typography and layout, then write the vector PDF and a 300-dpi PNG."""
+def column_title(cv, ax, y, text):
+    """A short title centred over its axes on the header baseline, nudged inwards to stay on the canvas."""
+    box = ax.get_position()
+    width = cv.text_width([text], TITLE)
+    x = min(max((box.x0 + box.width / 2) * cv.W - width / 2, 1.5), cv.W - 1.5 - width)
+    return cv.text(x, y + BASELINE, text, size=TITLE, gid='panel-title')
+
+
+def save(cv, name, plot_data, raster_dpi=None):
+    """Audit typography and layout, then write the vector PDF and a 300-dpi PNG (raster_dpi: resolution of
+    rasterized artists, the map dots, inside the PDF)."""
     fig = cv.fig
     letters, sizes = [], []
     for artist in S.visible_texts(fig):
@@ -274,7 +306,8 @@ def save(cv, name, plot_data):
     clearance = S.check_letter_clearance(fig, name)
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / f'{name}.pdf', metadata={'CreationDate': None, 'ModDate': None, 'Creator': 'matplotlib',
-                                               'Producer': 'matplotlib pdf backend'})
+                                               'Producer': 'matplotlib pdf backend'},
+                **({'dpi': raster_dpi} if raster_dpi else {}))
     fig.savefig(OUT / f'{name}.png', dpi=300)
     plt.close(fig)
     AUDIT[name] = {'letters': sorted(letters), 'min_text_points': min(sizes), 'max_text_points': max(sizes),
@@ -325,9 +358,8 @@ def fig_diagnostics():
     order = {c: i for i, c in enumerate(['pathologist', 'expression-assigned', 'histology-anatomical',
                                           'dominant-category', 'computed-niche'])}
     cv = Canvas(600, width=W)
-    cv.legend(provenance_handles(), W / 2, 1.0, ncol=5, columnspacing=1.5)
-    cv.legend(cohort_handles(), W / 2, 13.5, ncol=4, columnspacing=1.5)
-    top, gap, h = 30.0, 18.0, 166.0
+    cv.legend(provenance_handles(), W / 2, 1.8, ncol=5, columnspacing=1.5)
+    top, gap, h = 17.0, 18.0, 165.5
     half = (W - gap) / 2
 
     # a: homophily across scale, calibration and new cohorts on matched axes
@@ -360,12 +392,13 @@ def fig_diagnostics():
 
     # b: homophily against own-expression predictability
     xb = half + gap
-    b = cv.panel(xb, top, half, h, 'b', 'Own-expression predictability', left=Y_AXIS, bottom=X_AXIS, right=6)
+    b = cv.panel(xb, top, half, h, 'b', 'Own-expression predictability', left=Y_AXIS, bottom=X_AXIS, right=9)
     shown_b = [r for r in rows if np.isfinite(r['kappa'])]
     for r in shown_b:
         points(b, r['h_adj6'], r['kappa'], r['provenance'], r['cohort'])
     b.set_xlim(0, 1)
     b.set_ylim(.2, .9)
+    b.set_yticks(np.arange(2, 10) / 10)   # fixed, so the tick labels do not depend on the type size
     b.set_xticks([0, .2, .4, .6, .8, 1])
     b.set_xlabel('Adjusted homophily, k = 6')
     b.set_ylabel('Own-expression κ')
@@ -383,7 +416,12 @@ def fig_diagnostics():
     c.set_yticks([-.4, -.2, 0, .2, .4])
     c.set_xlabel('Adjusted homophily, k = 6')
     c.set_ylabel('Label-selected gain (ARI)')
-    corner_note(c, .03, .97, f'Calibration ρ = {rho}', ha='left', va='top')
+    corner_note(c, .985, .03, f'Calibration ρ = {rho}')  # the lower right is empty: no target there
+    # marker key for panels a-c, in the empty upper left (every target with homophily below 0.45 gains < 0.08)
+    assert not any(r['h_adj6'] < .45 and r['g_star'] > .08 for r in rows), 'panel c key would cover targets'
+    assert not any(r['h_adj6'] > .55 and r['g_star'] < -.1 for r in rows), 'panel c note would cover targets'
+    c.legend(handles=cohort_handles(short=True), loc='upper left', bbox_to_anchor=(.015, .99), frameon=False,
+             fontsize=LEGEND, handletextpad=.4, borderaxespad=0, borderpad=0, labelspacing=.3, handlelength=1.3)
 
     # d: the same lung cells under two references
     xd = half + gap
@@ -392,18 +430,17 @@ def fig_diagnostics():
                   label='Regions'),
            Line2D([0], [0], marker='o', ls='', color=PROV_COLOR['expression-assigned'], markeredgewidth=0,
                   markersize=5, label='Cell types')]
-    cv.fig.legend(handles=key, loc='upper right', ncol=2, frameon=False, fontsize=LEGEND, columnspacing=1.0,
-                  handletextpad=.3, borderaxespad=0, borderpad=0,
-                  bbox_to_anchor=(cv.fx(xd + half - 2), cv.fy(y2 + 3.5)), bbox_transform=cv.fig.transFigure)
+    title_key(cv, key, xd + half - 2, y2, columnspacing=1.0, handletextpad=.3)
     names = [SHORT[p] for p in LUNG]
-    lane = cv.text_width(names, TICK) + 6
+    lane = Y_AXIS   # the first dumbbell axes starts under panel b's axes
+    assert cv.text_width(names, TICK) + 6 <= lane, 'patient names need a wider lane'
     mini_gap = 14.0
     mw = (half - lane - 2 * mini_gap - 4) / 3
-    specs = [('h_adj6', 'Homophily, k = 6', (0, 1), [0, .5, 1], ['0', '0.5', '1']),
-             ('kappa_self', 'Own-expression κ', (0, 1), [0, .5, 1], ['0', '0.5', '1']),
-             ('g_star', 'Selected gain', (-.3, .5), [-.2, 0, .2, .4], [f'{MINUS}0.2', '0', '', '0.4'])]
+    specs = [('h_adj6', 'Adjusted\nhomophily, k = 6', (0, 1), [0, .5, 1], ['0', '0.5', '1']),
+             ('kappa_self', 'Own-expression\nκ', (0, 1), [0, .5, 1], ['0', '0.5', '1']),
+             ('g_star', 'Label-selected\ngain (ARI)', (-.3, .5), [0, .4], ['0', '0.4'])]
     for j, (metric, label, lim, ticks, tick_labels) in enumerate(specs):
-        ax = cv.axes(xd + lane + j * (mw + mini_gap), y2 + HEADER, mw, h - HEADER - X_AXIS)
+        ax = cv.axes(xd + lane + j * (mw + mini_gap), y2 + HEADER, mw, h - HEADER - X_AXIS - 8)
         values = np.array(d['pairs'][metric])
         for i, (region, celltype) in enumerate(values):
             ax.plot([region, celltype], [i, i], color=LIGHT, lw=1.6, zorder=1, solid_capstyle='round')
@@ -417,7 +454,7 @@ def fig_diagnostics():
         ax.tick_params(axis='y', length=0)
         ax.set_xlim(*lim)
         ax.set_xticks(ticks, tick_labels)
-        ax.set_xlabel(label)
+        ax.set_xlabel(label, linespacing=1.15)
     cv.resize(y2 + h)
     return save(cv, 'fig-diagnostics', {
         'a': record_a,
@@ -464,17 +501,17 @@ def fig_construction():
     handles.append(Line2D([0], [0], marker='o', ls='', markersize=4.3, markerfacecolor='white', markeredgecolor=NICHE,
                           markeredgewidth=.9, label='Censored length'))
     cv.legend(handles, W / 2, 1.0, ncol=6, columnspacing=1.5)
-    top, gap, h1 = 17.0, 12.0, 168.0
+    top, gap, h1 = 17.0, 12.0, 172.0
     w3 = (W - 2 * gap) / 3
     dodge = 1.075
-    lim = (7.0, 570.0)
+    lim = (8.0, 500.0)   # dodged markers span 8.7-462; a tight range keeps the 100/200/400 labels apart
     ticks = [10, 25, 50, 100, 200, 400]
     record_abc = {}
     for i, (letter, title, metric, ylabel) in enumerate([
             ('a', 'Label correlation length', 'ell', 'Correlation length (neighbours)'),
             ('b', 'Best uniform-mean scale', 'k_star', 'Best mean scale (neighbours)'),
             ('c', 'Most informative scale', 'peak', 'Peak-gain scale (neighbours)')]):
-        ax = cv.panel(i * (w3 + gap), top, w3, h1, letter, title, left=Y_AXIS, bottom=X_AXIS, right=6)
+        ax = cv.panel(i * (w3 + gap), top, w3, h1, letter, title, left=36, bottom=X_AXIS, right=8)
         ax.plot(lim, lim, color=GUIDE, lw=.7, ls=DASH, zorder=1)
         for j, p in enumerate(LUNG):
             r = d['per'][p]
@@ -502,7 +539,7 @@ def fig_construction():
     h2 = 166.0
     wd = 292.0
     legend_w = 64.0
-    dd = cv.panel(0, y2, wd, h2, 'd', 'Uniform means across scale', left=Y_AXIS, bottom=X_AXIS, right=legend_w)
+    dd = cv.panel(0, y2, wd, h2, 'd', 'Uniform means across scale', left=36, bottom=X_AXIS, right=legend_w)  # under a
     ramp = LinearSegmentedColormap.from_list('niche-ramp', ['#cdb8e3', '#2e1747'])
     curve_handles = []
     for i, kc in enumerate(kcs):
@@ -588,18 +625,19 @@ def fig_prospective():
     for k, short in (('spinal', 'Spinal'), ('colorectal', 'Crc'), ('wu_breast', 'Wu')):
         agree(str(d['units_per_cohort'][k]), f'rNew{short}Units')
     cv = Canvas(600, width=W)
-    cv.legend(cohort_handles(calibration=False, coloured=True, counts=d['units_per_cohort']), W / 2, 1.0, ncol=3,
-              columnspacing=2.0)
-    top = 17.0
+    top = 0.0
     gap = 18.0
     half = (W - gap) / 2
-    ha, h2 = 170.0, 166.0
+    ha, h2 = 167.5, 166.0
+    title_key(cv, cohort_handles(calibration=False, coloured=True, counts=d['units_per_cohort']), W - 4, top,
+              columnspacing=1.6)
     offsets = {'spinal': -.22, 'colorectal': 0.0, 'wu_breast': .22}
     cohorts = np.array(d['cohort'])
 
     # a: unit-level regret for the rule and the four fixed choices (full width, so tied zeros stay in their column)
-    a = cv.panel(0, top, W, ha, 'a', 'Regret per unit', left=Y_AXIS, bottom=X_AXIS, right=4)
-    ylim = (-.012, .41)
+    a = cv.panel(0, top, W, ha, 'a', 'Regret per unit', left=Y_AXIS, bottom=26, right=4)  # no axis title
+    ylim = (-.024, .41)   # room below zero, so tied zero-regret markers clear the axis line
+    a.axhline(0, color='#d5dbe0', lw=.6, zorder=1)
     a.set_ylim(*ylim)
     a.set_xlim(-.55, len(CHOICES) - .45)
     pw, ph = axes_points(cv, a)
@@ -614,23 +652,25 @@ def fig_prospective():
             points(a, i + dx[sel], values[sel], COHORT_PROV[k], k, size=17)
         a.plot([i - .3, i + .3], [d['mean'][c]] * 2, color=INK, lw=1.5, zorder=6, solid_capstyle='butt')
         a.text(i, .392, printed[c], ha='center', va='top', fontsize=NOTE)
-    a.set_xticks(np.arange(len(CHOICES)), [CHOICE_LABEL[c] for c in CHOICES], linespacing=1.0)
+    a.set_xticks(np.arange(len(CHOICES)), [CHOICE_LABEL[c] for c in CHOICES], linespacing=1.2)
     a.tick_params(axis='x', length=0)
     a.set_yticks([0, .1, .2, .3])
     a.set_ylabel('Regret (ARI)')
 
-    # c: cohort-mean regret by choice
-    yc = top + ha + 12
+    # c: cohort-mean regret by choice; the choices are categories, so no line joins them
+    yc = top + ha + 10
     cc = cv.panel(half + gap, yc, half, h2, 'c', 'Cohort means', left=Y_AXIS, bottom=X_AXIS, right=4)
+    cc.axhline(0, color='#d5dbe0', lw=.6, zorder=0)
+    for i in range(1, len(CHOICES)):
+        cc.axvline(i - .5, color='#e3e6e8', lw=.6, zorder=0)
     for k in NEW:
         x = np.arange(len(CHOICES)) + offsets[k]
         y = [d['cohort_mean'][k][c] for c in CHOICES]
-        cc.plot(x, y, color=PROV_COLOR[COHORT_PROV[k]], lw=.7, alpha=.6, zorder=2)
         points(cc, x, y, COHORT_PROV[k], k, size=20)
     cc.set_xlim(-.55, len(CHOICES) - .45)
-    cc.set_ylim(-.012, .3)
+    cc.set_ylim(-.022, .3)
     cc.set_yticks([0, .1, .2, .3])
-    cc.set_xticks(np.arange(len(CHOICES)), [CHOICE_LABEL[c] for c in CHOICES], linespacing=1.0)
+    cc.set_xticks(np.arange(len(CHOICES)), [CHOICE_LABEL[c] for c in CHOICES], linespacing=1.2)
     cc.tick_params(axis='x', length=0)
     cc.set_ylabel('Mean regret (ARI)')
 
@@ -704,12 +744,12 @@ def fig_mechanism():
     agree(str(int((d3 < 0).sum())), 'rPThreeBelow')
     counts = {p: d['groups'][p]['n'] for p in PROVENANCE}
     cv = Canvas(600, width=W)
-    cv.legend(provenance_handles(counts=counts), W / 2, 1.0, ncol=5, columnspacing=1.3)
+    cv.legend(provenance_handles(counts=counts), W / 2, 1.0, ncol=5, columnspacing=.8, handletextpad=.3)
     top, h1 = 17.0, 176.0
 
     # a: Tessera-ST against the arm with spatial positives and no message passing
     wa = 196.0
-    a = cv.panel(0, top, wa, h1, 'a', 'Spatial positives alone', left=Y_AXIS, bottom=X_AXIS, right=6)
+    a = cv.panel(0, top, wa, h1, 'a', 'Spatial positives alone', left=46, bottom=X_AXIS, right=6)  # over panel c
     lim = (0, .6)
     a.fill_between(lim, [lim[0] - .02, lim[1] - .02], [lim[0] + .02, lim[1] + .02], color='#e3e3e3', lw=0,
                    zorder=0)
@@ -720,7 +760,7 @@ def fig_mechanism():
     a.set_ylim(*lim)
     a.set_xticks([0, .2, .4, .6])
     a.set_yticks([0, .2, .4, .6])
-    a.set_xlabel('No message passing (ARI)')
+    a.set_xlabel('Spatial positives, no message passing (ARI)')
     a.set_ylabel('Tessera-ST (ARI)')
     corner_note(a, .97, .04, f'Within ±0.02: {within} of {len(diff)}')
 
@@ -747,35 +787,41 @@ def fig_mechanism():
     # c: the selected control under each pairing of selection and scoring rules
     y2 = top + h1 + 12
     h2 = 182.0
-    left = Y_AXIS + 9
-    sub_gap = 8.0
-    sw = (W - left - 3 * sub_gap - 4) / 4
+    left = 46.0       # tick labels and a two-line axis title
+    sub_gap = 4.0     # narrow gaps leave each pairing about 27 pt, enough for its printed mean
+    sw = (W - left - 3 * sub_gap - 2) / 4
     ph = h2 - HEADER - X_AXIS - 12
     ylim = (-.42, .46)
+    # the four printed means of a sub-panel fill its width: 2 pt from each frame, at least 2.5 pt apart
+    mean_w, margin = cv.text_width([f'{MINUS}0.000', '+0.000'], NOTE), 2.0
+    pitch = (sw - mean_w - 2 * margin) / 3
+    assert pitch - mean_w >= 2.5, ('printed means would touch', pitch, mean_w)
+    xlim = (-(mean_w / 2 + margin) / pitch, 3 + (mean_w / 2 + margin) / pitch)
     cv.letter(0, y2 + BASELINE, 'c')
     record_c = {}
     for j, (cohort, target, title, short) in enumerate(SELECTION_TARGETS):
         ax = cv.axes(left + j * (sw + sub_gap), y2 + HEADER, sw, ph)
-        sub_title(cv, ax, y2, title)
+        column_title(cv, ax, y2, title)
         sel = d['selection'][title]
         colour = sel['provenance']
         ax.axhline(0, color=INK, lw=.6, zorder=1)
-        ax.set_xlim(-.6, 3.6)
+        ax.set_xlim(*xlim)
         ax.set_ylim(*ylim)
         pw_, ph_ = axes_points(cv, ax)
-        per_x = pw_ / 4.2
+        per_x = pw_ / (xlim[1] - xlim[0])
         record_c[title] = {'units': sel['units'], 'values': sel['values'], 'mean': {}, 'printed': {},
                            'clipped': []}
         for i, label in enumerate(PAIRING_LABEL):
             values = np.array(sel['values'][label])
             shown = np.minimum(values, ylim[1] - .03)
             dx = swarm(shown, 4.4, ph_ / (ylim[1] - ylim[0])) / per_x
+            assert np.abs(dx).max() < -xlim[0] - 2.5 / pitch, (title, label, np.abs(dx).max())  # markers clear the frame
             inside = values <= ylim[1] - .03
             points(ax, i + dx[inside], values[inside], colour, size=15)
             for x_, v in zip(i + dx[~inside], values[~inside]):
                 ax.scatter([x_], [ylim[1] - .03], s=22, marker='^', color=PROV_COLOR[colour], linewidths=0, zorder=4)
-                ax.text(x_ + .16, ylim[1] - .03, num(v, 2), ha='left', va='center', fontsize=NOTE)
-                record_c[title]['clipped'].append({'pairing': label, 'value': float(v), 'printed': num(v, 2)})
+                ax.text(x_ + .16, ylim[1] - .03, num(v, sign=True), ha='left', va='center', fontsize=NOTE)
+                record_c[title]['clipped'].append({'pairing': label, 'value': float(v), 'printed': num(v, sign=True)})
             mean = float(values.mean())
             text = agree(num(mean, sign=True), f'rLeiden{short}{"".join(r[0].upper() for r in PAIRINGS[i])}')
             ax.plot([i - .32, i + .32], [mean, mean], color=INK, lw=1.5, zorder=6, solid_capstyle='butt')
@@ -788,8 +834,8 @@ def fig_mechanism():
             ax.set_ylabel(f'Tessera-ST {MINUS} selected\ncontrol (ARI)', linespacing=1.15)
         else:
             ax.set_yticklabels([])
-    xlabel_y = y2 + HEADER + ph + 22
-    cv.text(left + (W - left - 4) / 2, xlabel_y, 'Control selected / scored with K-means (K) or Leiden (L)',
+    xlabel_y = y2 + HEADER + ph + 24.5
+    cv.text(left + (W - left - 2) / 2, xlabel_y, 'Control selected / scored with K-means (K) or Leiden (L)',
             size=S.LABEL, ha='center')
     cv.resize(xlabel_y + 6)
     return save(cv, 'fig-mechanism', {
@@ -820,10 +866,10 @@ REMOVALS = {'tessera': [('no_gate', 'No gate'), ('no_contrast', 'No contrastive 
                         ('self_only', 'Self edges only'),
                         ('permuted_xy_no_contrast', 'Permuted coordinates,\nno contrastive term'),
                         ('contrast_no_mp', 'Spatial positives,\nno message passing')],
-            'graphst': [('no_contrast', 'No contrastive term'), ('identity_encoder', 'Identity encoder\nadjacency'),
-                        ('permuted_xy', 'Permuted coordinates')],
-            'stagate': [('uniform_attention', 'Uniform attention'), ('identity_graph', 'Identity graph'),
-                        ('permuted_xy', 'Permuted coordinates')]}
+            'graphst': [('no_contrast', 'No contrastive\nterm'), ('identity_encoder', 'Identity encoder\nadjacency'),
+                        ('permuted_xy', 'Permuted\ncoordinates')],
+            'stagate': [('uniform_attention', 'Uniform\nattention'), ('identity_graph', 'Identity\ngraph'),
+                        ('permuted_xy', 'Permuted\ncoordinates')]}   # line breaks only shape the label lanes
 # Calibration targets of panel d; W4 names the lung cell types cell_type, W1 names them celltype.
 CALIBRATION_TARGETS = [('NSCLC', 'primary', 'Lung regions'), ('NSCLC', 'cell_type', 'Lung cell types'),
                        ('BCC', 'primary', 'BCC cell types'), ('HER2ST', 'all', 'HER2ST all labels'),
@@ -950,14 +996,14 @@ def fig_encoders():
         return None  # the three-encoder results are not in yet; every other figure builds as before
     d = encoders_data()
     cv = Canvas(700, width=W)
-    cv.legend(provenance_handles(['computed-niche', 'pathologist', 'expression-assigned']), W / 2, 1.0, ncol=3,
-              columnspacing=1.5)
-    cv.legend(cohort_handles(), W / 2, 13.5, ncol=4, columnspacing=1.5)
-    head = HEADER + 14  # letter and title, then a line of sub-panel titles
+    cv.legend(provenance_handles(['computed-niche', 'pathologist', 'expression-assigned']) + cohort_handles(short=True),
+              W / 2, 1.8, ncol=7, columnspacing=1.2)   # one key row: colours, then the calibration and cohort shapes
+    head = HEADER + 14  # letter and title, then a line of sub-panel titles (b-d)
     sub = 14.0          # the second header line sits this far below the first
 
-    # a: each encoder against its parameter-free counterparts in the new cohorts
-    top = 30.0
+    # a: each encoder against its parameter-free counterparts in the new cohorts; the class titles share the
+    # letter's line, which their lane leaves free
+    top = 17.0
     labels = [label for *_, label in P3_ROWS]
     lane = cv.text_width([s for label in labels for s in label.split('\n')], TICK) + 7
     est_w = cv.text_width([f'{MINUS}0.000'], NOTE) + 9
@@ -970,8 +1016,8 @@ def fig_encoders():
              for v in [*r['values'], *r['ci'], r['sesoi'], -r['sesoi']]]
     record_a = {}
     for j, cls in enumerate(TARGET_CLASSES):
-        ax = cv.axes(lane + j * (pw + est_w + gap), top + head, pw, ph)
-        sub_title(cv, ax, top + sub, CLASS_TITLE[cls])
+        ax = cv.axes(lane + j * (pw + est_w + gap), top + HEADER, pw, ph)
+        sub_title(cv, ax, top, CLASS_TITLE[cls])
         lo, hi = ari_axis(ax, every, 5)
         ax.axvline(0, color=INK, lw=.6, zorder=1)
         record_a[cls] = {}
@@ -999,12 +1045,12 @@ def fig_encoders():
         ax.set_xlabel('ARI difference')
 
     # b: encoder minus propagation across steps, median and interquartile range over units
-    yb = top + head + ph + X_AXIS + 6
+    yb = top + HEADER + ph + X_AXIS + 6
     cv.header(0, yb, 'b', 'Propagation depth')
     sub_gap = 12.0
     left_b = Y_AXIS + 9  # a two-line axis title
     bw = (W - left_b - 2 * sub_gap - 4) / 3
-    bh = 66.0
+    bh = 62.0
     every_b = [v for enc in ENCODERS for cls in TARGET_CLASSES for q in ('q1', 'median', 'q3')
                for v in d['b'][enc][cls][q]]
     for j, enc in enumerate(ENCODERS):
@@ -1034,7 +1080,7 @@ def fig_encoders():
              for enc in ENCODERS}
     sub_gap_c = 10.0
     cw = (W - sum(lanes.values()) - 2 * sub_gap_c - 4) / 3
-    ch = 84.0
+    ch = 104.0  # five Tessera-ST rows need about 21 pt each, or the bottom row is cut by the axis
     every_c = [v for enc in ENCODERS for r in d['c'][enc].values() for v in [*r['values'], *r['mean'].values()]]
     x0 = 0.0
     for enc in ENCODERS:
@@ -1061,7 +1107,7 @@ def fig_encoders():
                     half = 3.6 / row_pt
                     ax.plot([r['mean'][cls]] * 2, [y - half, y + half], color=INK, lw=1.4, zorder=6,
                             solid_capstyle='butt')
-        ax.set_ylim(len(arms) - .5, -.5)
+        ax.set_ylim(len(arms) - .5 + .06, -.5 - .06)
         ax.set_yticks(np.arange(len(arms)), [label for _, label in arms], linespacing=1.05)
         ax.tick_params(axis='y', length=0)
     cv.text(W / 2, yc + head + ch + 22, f'Removal {MINUS} full encoder, same settings (ARI)', size=S.LABEL,
@@ -1115,7 +1161,7 @@ def noise_data():
         rep = read_csv(track(GPU_REPEATS))
         rng = rep.groupby(['dataset', 'target', 'seed']).ari.agg(lambda v: float(v.max() - v.min())).reset_index()
         rng['group'] = [repeat_group(a, b) for a, b in zip(rng.dataset, rng.target)]
-        known = ['NSCLC regions', 'NSCLC cell types', 'HER2ST all labels', 'HER2ST compartments',
+        known = ['Lung regions', 'Lung cell types', 'HER2ST all labels', 'HER2ST compartments',
                  'HER2ST tumour/non-tumour']
         order = [g for g in known if g in set(rng.group)] + sorted(set(rng.group) - set(known))
         out['repeats'] = {g: rng[rng.group == g].ari.tolist() for g in order}
@@ -1125,7 +1171,7 @@ def noise_data():
 def repeat_group(dataset, target):
     target = str(target)
     if str(dataset).startswith('NSCLC'):
-        return 'NSCLC regions' if target == 'primary' else 'NSCLC cell types' if 'cell' in target else f'NSCLC {target}'
+        return 'Lung regions' if target == 'primary' else 'Lung cell types' if 'cell' in target else f'Lung {target}'
     if str(dataset).startswith('HER2ST'):
         return {'all': 'HER2ST all labels', 'compartments': 'HER2ST compartments',
                 'boundary_T1': 'HER2ST tumour/non-tumour'}.get(target, f'HER2ST {target}')
@@ -1139,10 +1185,11 @@ def fig_noise():
     median = agree(f"{d['abs_diff_median']:.4f}", 'rCpuGpuMedian')
     third = 'repeats' in d
     cv = Canvas(600, width=W)
-    top, h = 2.0, 196.0
+    top, h = 2.0, 190.0
     names = [SHORT[n] for n in BOUNDED]
-    lane = cv.text_width(names, TICK) + 7
-    wa = 278.0
+    groups = list(d['repeats']) if third else []
+    lane = cv.text_width(names + groups, TICK) + 7   # a and c share one lane, so their axes start together
+    wa = 290.0
     gap = 14.0
     a = cv.panel(0, top, wa, h, 'a', 'Ten CPU seeds', left=lane, bottom=X_AXIS, right=6)
     for i, n in enumerate(BOUNDED):
@@ -1155,9 +1202,17 @@ def fig_noise():
     a.set_xlim(.04, .40)
     a.set_xticks([.1, .2, .3, .4])
     a.set_xlabel('Tessera-ST ARI')
-    corner_note(a, .97, .03, f'Median SD {sd}\nLargest range {largest}')
+    # the note sits right-aligned beside the BCC rows, whose seeds all lie left of it
+    note_row = BOUNDED.index('BCC_PatientD')
+    note = a.text(.395, note_row, f'Median SD {sd}\nLargest range {largest}', ha='right', va='center', fontsize=NOTE,
+                  color=INK, linespacing=1.25)
+    x0, y0, x1, y1 = cv.extent(note)
+    to_data = a.transData.inverted()
+    left_edge = to_data.transform((x0 * cv.fig.dpi / 72, 0))[0]
+    rows = range(note_row - 1, note_row + 2)
+    assert all(max(d['seeds'][BOUNDED[r]]) < left_edge - .01 for r in rows), 'the note would cover seeds'
     xb = wa + gap
-    b = cv.panel(xb, top, W - xb, h, 'b', 'CPU refit and saved GPU fit', left=Y_AXIS, bottom=X_AXIS, right=6)
+    b = cv.panel(xb, top, W - xb, h, 'b', 'CPU refit and saved GPU fit', left=Y_AXIS, bottom=X_AXIS, right=9)
     lim = (.04, .40)
     b.plot(lim, lim, color=GUIDE, lw=.7, ls=DASH, zorder=1)
     b.scatter(d['gpu'], d['cpu'], s=13, color=TESSERA, linewidths=0, alpha=.9, zorder=3)
@@ -1171,19 +1226,28 @@ def fig_noise():
     record_c = None
     bottom = top + h
     if third:  # a full-width row under a and b, which keep the layout of the two-panel version
-        groups = list(d['repeats'])
         y3 = top + h + 10
-        h3 = HEADER + 15.0 * len(groups) + X_AXIS
-        glane = cv.text_width(groups, TICK) + 7
-        c = cv.panel(0, y3, W, h3, 'c', 'Same-seed GPU repeats', left=glane, bottom=X_AXIS, right=18)
+        h3 = HEADER + 15.2 * len(groups) + X_AXIS
+        c = cv.panel(0, y3, W, h3, 'c', 'Same-seed GPU repeats', left=lane, bottom=X_AXIS, right=18)
         widest = max(max(v) for v in d['repeats'].values())
-        c.set_xlim(0, max(.005, 1.15 * widest))
+        right = max(.005, 1.12 * widest)
+        c.axvline(0, color='#d5dbe0', lw=.6, zorder=1)
+        c.set_xlim(-.018 * right, right)   # zero ranges sit just right of the axis line instead of under it
+        c.set_xticks([t for t in np.arange(0, right, .02) if t <= right])
         c.set_ylim(len(groups) - .5, -.5)
+        c.spines['left'].set_bounds(len(groups) - .5, -.5)
         pw_, ph_ = axes_points(cv, c)
+        span = c.get_xlim()[1] - c.get_xlim()[0]
         for i, g in enumerate(groups):
             v = np.array(d['repeats'][g])
-            dy = swarm(v, 3.6, pw_ / c.get_xlim()[1]) / (ph_ / len(groups))
-            c.scatter(v, i + np.clip(dy, -.45, .45), s=9, color=TESSERA, linewidths=0, alpha=.85, zorder=3)
+            dy = swarm(v, 3.4, pw_ / span) / (ph_ / len(groups))
+            c.scatter(v, i + np.clip(dy, -.4, .4), s=8, color=TESSERA, linewidths=0, alpha=.8, zorder=3)
+            c.plot([np.median(v)] * 2, [i - .42, i + .42], color=INK, lw=1.2, zorder=4, solid_capstyle='butt')
+            zeros = int((v == 0).sum())
+            if zeros:  # identical repeats pile up at zero; their count is printed in the empty band to the right
+                x_text = .3 * right
+                assert not ((v > .27 * right) & (v < .46 * right)).any(), ('zero-count label would cover points', g)
+                c.text(x_text, i, f'{zeros} of {len(v)} at 0', ha='left', va='center', fontsize=NOTE, color=INK)
         c.set_yticks(np.arange(len(groups)), groups)
         c.tick_params(axis='y', length=0)
         c.set_xlabel('Range over three repeats (ARI)')
@@ -1285,27 +1349,29 @@ def fig_concept():
     tissue = synthetic_tissue()
     cv = Canvas(600, width=W)
     top = 0.0
-    gap = 16.0
-    wa = 306.0
-    h1 = 152.0
+    gap = 14.0
+    wa = 320.0   # wide enough for the removal chips of panel c in two rows
+    h1 = 146.0
 
     # a: one tissue, three references
     cv.header(0, top, 'a', 'One tissue, three references')
     ax = schematic_axes(cv, 0, top + HEADER, wa, h1 - HEADER)
     size = 88.0
-    step = (wa - 3 * size) / 2
     maps = [('niche', 'Computed niche', 'from neighbour composition', 'computed-niche', False),
             ('compartment', 'Pathologist', 'regions drawn', 'pathologist', True),
             ('cell', 'Expression-assigned', 'cell types, own expression', 'expression-assigned', False)]
+    # equal steps between maps, chosen so the last map's notes end inside the panel
+    step = (wa - 2.5 - cv.text_width([maps[-1][2]], NOTE) - 2 * size) / 2
+    assert 1.5 + size + step - (2.5 + cv.text_width([maps[0][2]], NOTE)) >= 8, 'panel a notes would touch'
     for i, (key, name, detail, prov, outline) in enumerate(maps):
-        x0 = i * (size + step)
+        x0 = 1.5 + i * (size + step)
         extent = draw_map(ax, tissue, tissue[key], x0, 2.0, size, outline)
         y_text = 2.0 + extent[1] + 11.0
         swatch(ax, x0 + 1, y_text, PROV_COLOR[prov], 6.0)
         ax.text(x0 + 10, y_text, name, ha='left', va='baseline', fontsize=TICK)
         ax.text(x0 + 1, y_text + 10, detail, ha='left', va='baseline', fontsize=NOTE)
-    key_y = h1 - HEADER - 4
-    kx = 0.0
+    key_y = y_text + 24
+    kx = 1.5
     for c in CLASSES:
         ax.add_patch(Circle((kx + 3, key_y - 2.5), 2.6, facecolor=CLASS_COLOR[c], edgecolor='none', zorder=3))
         label = {'tumour': 'Tumour-like', 'immune': 'Immune-like', 'stroma': 'Stroma-like'}[c]
@@ -1320,19 +1386,22 @@ def fig_concept():
     cv.header(xb, top, 'b', 'Label diagnostics')
     bx = schematic_axes(cv, xb, top + HEADER, wb, h1 - HEADER)
     slot = wb / 3
-    iw, ih, iy = slot - 16, 64.0, 6.0
+    inset = 6.0
+    iw, ih, iy = slot - 2 * inset, 68.0, 6.0
+    names_b = [('Homophily', 'across scale'), ('Correlation', 'length'), ('Own-expression', 'predictability')]
+    assert slot - cv.text_width([s for pair in names_b for s in pair], NOTE) >= 0, 'panel b names would touch'
     for i in range(2):  # the first two icons are curves on axes; the third is a map of spatial blocks
-        x0 = i * slot + 8
+        x0 = i * slot + inset
         bx.plot([x0, x0, x0 + iw], [iy, iy + ih, iy + ih], color=INK, lw=.7, zorder=2)
     # homophily across scale: niches stay high, compartments decline, cell types stay low
     u = np.linspace(0, 1, 50)
     for prov, (start, end) in (('computed-niche', (.92, .66)), ('pathologist', (.74, .36)),
                                ('expression-assigned', (.30, .07))):
         level = start + (end - start) * u ** 1.15
-        bx.plot(8 + 3 + u * (iw - 6), iy + ih - level * (ih - 4), color=PROV_COLOR[prov], lw=1.3, zorder=3)
-    bx.text(8 + iw, iy + ih + 9, 'k', ha='right', va='baseline', fontsize=NOTE)
+        bx.plot(inset + 3 + u * (iw - 6), iy + ih - level * (ih - 4), color=PROV_COLOR[prov], lw=1.3, zorder=3)
+    bx.text(inset + iw, iy + ih + 9, 'k', ha='right', va='baseline', fontsize=NOTE)
     # correlation length: excess same-label share decays with neighbour rank; 1/e marks the length
-    x1 = slot + 8
+    x1 = slot + inset
     level = np.exp(-u * 3.2)
     bx.plot(x1 + 3 + u * (iw - 6), iy + ih - level * (ih - 6), color=NICHE, lw=1.3, zorder=3)
     cross = 1 / 3.2
@@ -1343,7 +1412,7 @@ def fig_concept():
     bx.text(xe, iy + ih + 9, 'ℓ', ha='center', va='baseline', fontsize=TICK)
     bx.text(x1 + iw, iy + ih + 9, 'rank', ha='right', va='baseline', fontsize=NOTE)
     # own-expression predictability under spatially blocked folds
-    x2 = 2 * slot + 8
+    x2 = 2 * slot + inset
     n = 4
     cell = (iw - 8) / n
     gy = iy + (ih - n * cell) / 2
@@ -1353,15 +1422,14 @@ def fig_concept():
             bx.add_patch(Rectangle((x2 + 4 + q * cell, gy + r * cell), cell - 1.2, cell - 1.2,
                                    facecolor='#5f6b73' if held else '#dfe4e8', edgecolor='none', zorder=3))
     bx.text(x2 + iw / 2, iy + ih + 9, 'held-out block', ha='center', va='baseline', fontsize=NOTE)
-    for i, (l1, l2) in enumerate([('Homophily', 'across scale'), ('Correlation', 'length'),
-                                  ('Own-expression', 'predictability')]):
-        cx = i * slot + 8 + iw / 2
+    for i, (l1, l2) in enumerate(names_b):
+        cx = min(i * slot + inset + iw / 2, wb - 2 - cv.text_width([l1, l2], NOTE) / 2)  # 2 pt inside the canvas
         bx.text(cx, iy + ih + 22, l1, ha='center', va='baseline', fontsize=NOTE)
-        bx.text(cx, iy + ih + 31, l2, ha='center', va='baseline', fontsize=NOTE)
+        bx.text(cx, iy + ih + 32, l2, ha='center', va='baseline', fontsize=NOTE)
 
     # c: matched attribution on the encoder's own graph
     y2 = top + h1 + 8
-    h2 = 136.0
+    h2 = 144.0
     cv.header(0, y2, 'c', 'Matched attribution')
     cx = schematic_axes(cv, 0, y2 + HEADER, wa, h2 - HEADER)
     nodes = np.array([[14, 30], [30, 16], [30, 44], [48, 30], [62, 14], [62, 46], [44, 58]], float)
@@ -1371,7 +1439,7 @@ def fig_concept():
     for p in nodes:
         cx.add_patch(Circle(p, 4.2, facecolor='#5f6b73', edgecolor='white', lw=.8, zorder=3))
     cx.text(38, 76, 'Encoder graph', ha='center', va='baseline', fontsize=NOTE)
-    cx.text(38, 85, 'and depth L', ha='center', va='baseline', fontsize=NOTE)
+    cx.text(38, 86, 'and depth L', ha='center', va='baseline', fontsize=NOTE)
     bw, bh, bx0 = 112.0, 17.0, 98.0
     rows = [('Encoder, L steps', TESSERA, '#f6e1d7'), ('Propagation, L steps', PROPAGATION, '#d9eeee'),
             ('Same-graph mean', SAME_GRAPH, '#e5eaed')]
@@ -1383,19 +1451,26 @@ def fig_concept():
     cx.plot([right + 8, right + 14, right + 14, right + 8], [ys[0] + bh / 2, ys[0] + bh / 2, ys[2] + bh / 2,
                                                            ys[2] + bh / 2], color=INK, lw=.8, zorder=2)
     arrow(cx, (right + 14, 39), (right + 26, 39))
-    cx.text(right + 30, 31, 'Same input', ha='left', va='baseline', fontsize=NOTE)
-    cx.text(right + 30, 40, 'and clustering;', ha='left', va='baseline', fontsize=NOTE)
-    cx.text(right + 30, 49, 'ARI difference', ha='left', va='baseline', fontsize=NOTE)
-    cx.text(right + 30, 58, 'per patient', ha='left', va='baseline', fontsize=NOTE)
-    chip_y = h2 - HEADER - 17
-    cx.text(0, chip_y + 8.5, 'Removals:', ha='left', va='baseline', fontsize=NOTE)
-    chip_x = 40.0
-    for text in ('No gate', 'No contrast', 'Self edges only', 'Positives, no messages'):
-        width = cv.text_width([text], NOTE) + 8
-        cx.add_patch(FancyBboxPatch((chip_x, chip_y), width, 12, boxstyle='round,pad=0,rounding_size=2.5',
-                                    facecolor='white', edgecolor=TESSERA, lw=.7, zorder=3))
-        cx.text(chip_x + width / 2, chip_y + 6, text, ha='center', va='center', fontsize=NOTE, zorder=4)
-        chip_x += width + 5
+    for i, line in enumerate(['Same input', 'and clustering;', 'ARI difference', 'per patient']):
+        cx.text(right + 30, 29.5 + 10 * i, line, ha='left', va='baseline', fontsize=NOTE)
+    # the five Tessera-ST removals, named as in fig-encoders (c) and the Methods, in two rows
+    chip_rows = [[name.replace('\n', ' ') for _, name in REMOVALS['tessera'][:3]],
+                 [name.replace('\n', ' ') for _, name in REMOVALS['tessera'][3:]]]
+    chip_h, chip_gap = 12.0, 3.5
+    chip_y0 = h2 - HEADER - 2 * chip_h - chip_gap - 2.0
+    label_text = 'Tessera-ST removals:'
+    cx.text(1.5, chip_y0 + 8.5, label_text, ha='left', va='baseline', fontsize=NOTE)
+    row0_x = 1.5 + cv.text_width([label_text], NOTE) + 6.0
+    for r, (x_start, names) in enumerate([(row0_x, chip_rows[0]), (1.5, chip_rows[1])]):
+        chip_x = x_start
+        chip_y = chip_y0 + r * (chip_h + chip_gap)
+        for text in names:
+            width = cv.text_width([text], NOTE) + 8
+            cx.add_patch(FancyBboxPatch((chip_x, chip_y), width, chip_h, boxstyle='round,pad=0,rounding_size=2.5',
+                                        facecolor='white', edgecolor=TESSERA, lw=.7, zorder=3))
+            cx.text(chip_x + width / 2, chip_y + chip_h / 2, text, ha='center', va='center', fontsize=NOTE, zorder=4)
+            chip_x += width + 5
+        assert chip_x - 5 <= wa, ('removal chips overflow panel c', r, chip_x)
 
     # d: the prospective protocol
     cv.header(xb, y2, 'd', 'Prospective protocol')
@@ -1403,24 +1478,153 @@ def fig_concept():
     steps = [('Calibration', f'{datasets} datasets, {targets} targets'),
              ('Protocol frozen', 'and publicly deposited'),
              ('Three prospective cohorts', 'expression data downloaded after it'),
-             ('Prospective tests', f'{units} patients and animals, {new_targets} targets')]
-    ys = [8.0, 33.0, 58.0, 83.0]
+             ('Prospective tests', f'{units} mice and patients, {new_targets} targets')]
+    ys = [8.0, 35.0, 62.0, 89.0]
     dx.plot([9, 9], [ys[0], ys[-1]], color='#9aa5ad', lw=1.2, zorder=1)
     for i in range(3):
         arrow(dx, (9, ys[i] + 9), (9, ys[i + 1] - 5.5), colour='#7d8a93', lw=1.0, scale=6)
     for (l1, l2), y, fill in zip(steps, ys, ['#5f6b73', INK, '#5f6b73', '#5f6b73']):
         dx.add_patch(Circle((9, y), 4.0, facecolor=fill, edgecolor='white', lw=.8, zorder=3))
-        dx.text(20, y - 1.0, l1, ha='left', va='baseline', fontsize=TICK)
-        dx.text(20, y + 8.0, l2, ha='left', va='baseline', fontsize=NOTE)
+        dx.text(20, y - 1.5, l1, ha='left', va='baseline', fontsize=TICK)
+        dx.text(20, y + 8.5, l2, ha='left', va='baseline', fontsize=NOTE)
     cv.resize(y2 + h2)
     return save(cv, 'fig-concept', {'printed': {'datasets': datasets, 'targets': targets, 'units': units,
                                                 'new_targets': new_targets},
                                     'synthetic_cells': int(len(tissue['xy']))})
 
 
+# ============================================================= fig-maps
+MAP_COLUMNS = ['Reference', 'PCA50', 'Same-graph mean', 'Tessera-ST']
+MAP_OBJECTS = [('a', 'NSCLC_Lung5_Rep2', 'Lung regions (Lung 5)', 'LUNG'),
+               ('b', 'BCC_PatientA', 'BCC cell types (patient A)', 'BCC')]
+HER2ST_ARMS = [('reference', None), ('pca50', 'PCA50'), ('uniform_same_graph', 'UniformSameGraph'), ('tessera', 'Tessera')]
+# Dot areas (pt^2) giving about the coverage of the supplementary map figures at this map width.
+MAP_DOT = {'a': 3.0, 'b': 3.7, 'c': 13.0}
+
+
+def r1_maps():
+    """The helpers of the supplementary map figures (revision-r1/figures/r1_statistical.py), used read-only so that
+    colours, colour matching and ARI values are the supplementary figures' own."""
+    import r1_statistical as R  # noqa: E402  imported on use: only fig-maps needs it
+    return R
+
+
+def maps_data():
+    """Rows a-b as in the supplementary lung and BCC map figures (row a of each: display field, seed-1 clusters
+    colour-matched, classes coloured over the cohort's union, ARI averaged over seeds 1-3); row c as in the
+    supplementary HER2ST tumour/non-tumour maps (row a: the patient with the highest same-graph-mean ARI)."""
+    R = r1_maps()
+    rows = []
+    for letter, name, title, cohort in MAP_OBJECTS:
+        for path in (S.DATA / name / 'input.npz', S.DATA / name / 'input.json'):
+            track(path)
+        d, m = R.input_data(name)
+        members = getattr(S, cohort)
+        classes = sorted(set(c for n in members for c in R.input_data(n)[1]['classes']))
+        for n in members:
+            track(S.DATA / n / 'input.json')
+        palette = R.category_palette(classes)
+        ix = d['field'] == m['display_field']
+        colours, ari, printed = [], {}, {}
+        for arm in R.ARMS_MAP:
+            if arm == 'Reference':
+                y = R.display_reference(d['ref'])
+            else:
+                y = R.display_match(d['ref'], R.prediction(name, arm)['labels'])[0]
+                track(S.RESULTS / name / f'{arm}-seed1.npz')
+                ari[arm] = float(np.mean([R.fit_record(name, arm, seed)['scores']['ari'] for seed in R.SEEDS]))
+                for seed in R.SEEDS:
+                    track(S.RESULTS / name / f'{arm}-seed{seed}.json')
+                printed[arm] = f'ARI {ari[arm]:.2f}'.replace('-', MINUS)
+            colours.append(R.labels_colors(y[ix], m['classes'], classes))
+        drawn = set().union(*map(set, colours))
+        shown = [c for c in classes if palette[c] in drawn]
+        assert len({palette[c] for c in shown}) == len(shown), (name, 'two classes share a colour')
+        key = [(R.display_name(c), palette[c]) for c in shown]
+        if R.UNMATCHED in drawn:
+            key.append(('Rare / unknown / unmatched', R.UNMATCHED))
+        field = m['display_field'].split('|')[-1]
+        field = f'Section {field}' if field.isdigit() else field
+        rows.append(dict(letter=letter, title=title, xy=d['coords'][ix], colours=colours, key=key, ari=ari,
+                         printed=printed, note=f"{field}; {int(ix.sum()):,} of {m['n_selected']:,} cells",
+                         record=dict(object=name, display_field=m['display_field'], cells_shown=int(ix.sum()),
+                                     cells_selected=int(m['n_selected']), arms=R.ARMS_MAP[1:],
+                                     ari_three_seed_mean=ari, printed=printed, key=[k for k, _ in key])))
+    track(S.EXTR / 'run-hardening.json')
+    per = R.hardening()['targets']['boundary_T1']['per_unit']
+    unit = sorted(per, key=lambda u: per[u]['UniformSameGraph'])[-1]
+    parts = read_csv(track(S.EXTR / 'hardening' / 'partitions_boundary_T1.csv'))
+    frame = parts[parts.unit == unit]
+    ref = frame.reference.fillna('').astype(str).to_numpy()
+    labels = np.where(ref == 'tumor', 1, np.where(ref == 'other tissue', 0, -1))
+    colours, ari, printed = [], {}, {}
+    for column, arm in HER2ST_ARMS:
+        shown = labels if arm is None else R.display_match(labels, frame[column].to_numpy())[0]
+        colours.append([R.UNASSIGNED if v < 0 else R.TUMOR if v == 1 else R.OTHER for v in shown])
+        if arm:
+            ari[arm] = float(per[unit][arm])
+            printed[arm] = f'ARI {ari[arm]:.2f}'.replace('-', MINUS)
+    key = [('Tumour', R.TUMOR), ('Other tissue', R.OTHER), ('Unassigned or unmatched', R.UNASSIGNED)]
+    rows.append(dict(letter='c', title=f'HER2ST tumour/non-tumour (patient {unit[0]})',
+                     xy=frame[['x', 'y']].to_numpy(float), colours=colours, key=key, ari=ari, printed=printed, note=None,
+                     record=dict(unit=unit, target='boundary_T1', spots=int(len(frame)),
+                                 arms=[a for _, a in HER2ST_ARMS[1:]], ari_three_seed_mean=ari, printed=printed,
+                                 key=[k for k, _ in key])))
+    return rows
+
+
+def left_legend(cv, handles, y, max_width):
+    """A key whose upper-left corner is at (0.5, y), in the fewest rows that fit max_width points."""
+    for rows in range(1, len(handles) + 1):
+        ncol = int(np.ceil(len(handles) / rows))
+        legend = cv.fig.legend(handles=handles, loc='upper left', ncol=ncol, frameon=False, fontsize=LEGEND,
+                               columnspacing=1.2, handletextpad=.35, borderaxespad=0, borderpad=0,
+                               labelspacing=.35, bbox_to_anchor=(cv.fx(.5), cv.fy(y)), bbox_transform=cv.fig.transFigure)
+        x0, _, x1, _ = cv.extent(legend)
+        if x1 - x0 <= max_width or ncol == 1:
+            return legend
+        legend.remove()
+    return legend
+
+
+def fig_maps():
+    rows = maps_data()
+    R = r1_maps()
+    cv = Canvas(800, width=W)
+    gap = 6.0
+    mw = (W - 3 - 3 * gap) / 4
+    xs = [1.5 + j * (mw + gap) for j in range(4)]
+    y = 0.0
+    record = {'columns': MAP_COLUMNS}
+    for i, row in enumerate(rows):
+        cv.header(0, y, row['letter'], row['title'])
+        top = y + HEADER
+        if i == 0:  # column titles once, between the first row's title and its maps
+            for x, title in zip(xs, MAP_COLUMNS):
+                cv.text(x, top + 8, title, size=TITLE, gid='panel-title')
+            top += 13
+        xy = row['xy']
+        xlim, ylim = R.limits(xy)
+        for x, colours in zip(xs, row['colours']):
+            ax, box = cv.map_axes(x, top, mw, 1e6, xlim, ylim)
+            R.scatter_map(ax, xy, colours, MAP_DOT[row['letter']])   # rasterized dots, as in the supplement
+        bottom = box[1] + box[3]
+        for x, text in zip(xs[1:], row['printed'].values()):  # under each map, clear of the dots
+            cv.text(x + box[2], bottom + 9, text, size=NOTE, ha='right')
+        if row['note']:
+            cv.text(xs[0], bottom + 9, row['note'], size=NOTE)
+        handles = [Line2D([0], [0], marker='o', ls='', markerfacecolor=c, markeredgewidth=0, markersize=5, label=k)
+                   for k, c in row['key']]
+        legend = left_legend(cv, handles, bottom + 14, W - 2)
+        y = cv.extent(legend)[3] + 9
+        record[row['letter']] = {**row['record'], 'map_points': [round(box[2], 2), round(box[3], 2)]}
+    cv.resize(y - 6)
+    return save(cv, 'fig-maps', record, raster_dpi=330)
+
+
 FIGURES = {'fig-concept': fig_concept, 'fig-diagnostics': fig_diagnostics, 'fig-construction': fig_construction,
            'fig-prospective': fig_prospective, 'fig-mechanism': fig_mechanism, 'fig-encoders': fig_encoders,
-           'fig-noise': fig_noise}
+           'fig-noise': fig_noise, 'fig-maps': fig_maps}
 
 
 def build(names=None):

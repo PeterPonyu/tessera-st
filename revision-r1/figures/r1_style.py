@@ -52,19 +52,20 @@ for _name in ['Arial.ttf', 'Arial Bold.ttf', 'Arial Italic.ttf', 'Arial Bold Ita
         font_manager.fontManager.addfont(str(FONT_DIR / _name))
 FAMILY = 'Arial'
 W = 496.8            # manuscript \linewidth in points
-LETTER = 12.0        # bold lowercase panel letter
-TITLE = 8.5          # panel title
-CELL = 8.0           # column titles inside map grids
-LABEL = 8.0          # axis labels
-TICK = 7.5
-LEGEND = 7.5
-NOTE = 7.0           # badges, counts and in-axes annotations (minimum size)
-HEADER = 20.0        # block top -> axes top (letter/title band)
-BASELINE = 12.0      # block top -> letter/title baseline
-TITLE_OFFSET = 13.0  # letter left edge -> title left edge
-X_AXIS = 26.0        # tick labels plus a one-line axis title below an axes
-Y_AXIS = 36.0        # numeric tick labels plus a rotated axis title
-LANE = 20.0          # left lane for row letters in map grids
+# Type one point larger than before (12 pt body text), with the spacing that depends on it scaled to match.
+LETTER = 13.0        # bold lowercase panel letter
+TITLE = 9.5          # panel title
+CELL = 9.0           # column titles inside map grids
+LABEL = 9.0          # axis labels
+TICK = 8.5
+LEGEND = 8.5
+NOTE = 8.0           # badges, counts and in-axes annotations (minimum size)
+HEADER = 22.0        # block top -> axes top (letter/title band)
+BASELINE = 13.0      # block top -> letter/title baseline
+TITLE_OFFSET = 14.0  # letter left edge -> title left edge
+X_AXIS = 28.5        # tick labels plus a one-line axis title below an axes
+Y_AXIS = 39.5        # numeric tick labels plus a rotated axis title
+LANE = 22.0          # left lane for row letters in map grids
 plt.rcParams.update({
     'font.family': FAMILY, 'font.size': LABEL, 'font.weight': 'normal',
     'axes.titlesize': TITLE, 'axes.titleweight': 'normal', 'axes.labelsize': LABEL, 'axes.labelweight': 'normal',
@@ -205,6 +206,7 @@ class Canvas:
 
     def letter(self, x, y, letter):
         """Bold lowercase panel letter; (x, y) is its left edge and baseline."""
+        x = max(float(x), 1.2)
         artist = self.fig.text(self.fx(x), self.fy(y), letter, fontsize=LETTER, fontweight='bold', color=INK,
                                ha='left', va='baseline')
         artist.set_gid('panel-label')
@@ -213,9 +215,10 @@ class Canvas:
 
     def header(self, x, y, letter, title, title_size=TITLE):
         """Letter at the block's left edge, short title on the same baseline just to its right."""
+        x0 = max(float(x), 1.2) if letter else float(x)
         if letter:
-            self.letter(x, y + BASELINE, letter)
-        artist = self.text(x + (TITLE_OFFSET if letter else 0), y + BASELINE, title, size=title_size)
+            self.letter(x0, y + BASELINE, letter)
+        artist = self.text(x0 + (TITLE_OFFSET if letter else 0), y + BASELINE, title, size=title_size)
         artist.set_gid('panel-title')
         return artist
 
@@ -226,13 +229,14 @@ class Canvas:
 
     def row_letter(self, x, y, letter, title, y_center):
         """Map-grid convention: bold letter at the lane top, rotated row title centred below it."""
-        self.letter(x, y, letter)
-        artist = self.text(x + 5, y_center, title, size=CELL, ha='center', va='center', rotation=90)
+        self.letter(max(float(x), 1.2), y, letter)
+        artist = self.text(max(float(x), 0.0) + 6.8, y_center, title, size=CELL, ha='center', va='center', rotation=90)
         artist.set_gid('panel-title')
         return artist
 
     def legend(self, handles, x, y, ncol, size=LEGEND, **kwargs):
         """Legend whose upper centre is at (x, y) canvas points."""
+        y = max(float(y), 1.8)
         options = dict(frameon=False, columnspacing=1.0, handletextpad=.35, borderaxespad=0, borderpad=0,
                        fontsize=size)
         options.update(kwargs)

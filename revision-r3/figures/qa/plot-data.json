@@ -7,14 +7,14 @@
     "c",
     "d"
    ],
-   "min_text_points": 7.0,
-   "max_text_points": 8.5,
-   "text_runs_checked": 50,
+   "min_text_points": 8.0,
+   "max_text_points": 9.5,
+   "text_runs_checked": 51,
    "overlapping_text_runs": 0,
    "text_outside_canvas": 0,
    "canvas_points": [
     510.24,
-    296.0
+    298.0
    ],
    "panel_letters": [
     "a",
@@ -31,14 +31,14 @@
     "c",
     "d"
    ],
-   "min_text_points": 7.0,
-   "max_text_points": 8.5,
-   "text_runs_checked": 82,
+   "min_text_points": 8.0,
+   "max_text_points": 9.5,
+   "text_runs_checked": 81,
    "overlapping_text_runs": 0,
    "text_outside_canvas": 0,
    "canvas_points": [
     510.24,
-    374.0
+    360.0
    ],
    "panel_letters": [
     "a",
@@ -56,14 +56,14 @@
     "d",
     "e"
    ],
-   "min_text_points": 7.0,
-   "max_text_points": 8.5,
+   "min_text_points": 8.0,
+   "max_text_points": 9.5,
    "text_runs_checked": 93,
    "overlapping_text_runs": 0,
    "text_outside_canvas": 0,
    "canvas_points": [
     510.24,
-    363.0
+    367.0
    ],
    "panel_letters": [
     "a",
@@ -80,14 +80,14 @@
     "b",
     "c"
    ],
-   "min_text_points": 7.0,
-   "max_text_points": 8.5,
+   "min_text_points": 8.0,
+   "max_text_points": 9.5,
    "text_runs_checked": 46,
    "overlapping_text_runs": 0,
    "text_outside_canvas": 0,
    "canvas_points": [
     510.24,
-    365.0
+    343.5
    ],
    "panel_letters": [
     "a",
@@ -102,8 +102,8 @@
     "b",
     "c"
    ],
-   "min_text_points": 7.0,
-   "max_text_points": 8.5,
+   "min_text_points": 8.0,
+   "max_text_points": 9.5,
    "text_runs_checked": 78,
    "overlapping_text_runs": 0,
    "text_outside_canvas": 0,
@@ -124,14 +124,14 @@
     "b",
     "c"
    ],
-   "min_text_points": 7.0,
-   "max_text_points": 8.5,
-   "text_runs_checked": 48,
+   "min_text_points": 8.0,
+   "max_text_points": 9.5,
+   "text_runs_checked": 52,
    "overlapping_text_runs": 0,
    "text_outside_canvas": 0,
    "canvas_points": [
     510.24,
-    329.0
+    328.5
    ],
    "panel_letters": [
     "a",
@@ -147,20 +147,42 @@
     "c",
     "d"
    ],
-   "min_text_points": 7.0,
-   "max_text_points": 8.5,
+   "min_text_points": 8.0,
+   "max_text_points": 9.5,
    "text_runs_checked": 100,
    "overlapping_text_runs": 0,
    "text_outside_canvas": 0,
    "canvas_points": [
     510.24,
-    577.5
+    582.0
    ],
    "panel_letters": [
     "a",
     "b",
     "c",
     "d"
+   ],
+   "letter_axes_clearance_points": 1.0
+  },
+  "fig-maps": {
+   "letters": [
+    "a",
+    "b",
+    "c"
+   ],
+   "min_text_points": 8.0,
+   "max_text_points": 9.5,
+   "text_runs_checked": 40,
+   "overlapping_text_runs": 0,
+   "text_outside_canvas": 0,
+   "canvas_points": [
+    510.24,
+    499.09
+   ],
+   "panel_letters": [
+    "a",
+    "b",
+    "c"
    ],
    "letter_axes_clearance_points": 1.0
   }
@@ -3714,7 +3736,7 @@
     }
    },
    "c": {
-    "NSCLC regions": {
+    "Lung regions": {
      "units": [
       "NSCLC_Lung12",
       "NSCLC_Lung13",
@@ -3949,7 +3971,7 @@
       {
        "pairing": "K/L",
        "value": 0.881213624294147,
-       "printed": "0.88"
+       "printed": "+0.881"
       }
      ]
     }
@@ -4303,7 +4325,7 @@
     "printed": "0.0013"
    },
    "c": {
-    "NSCLC regions": [
+    "Lung regions": [
      0.0017697361472775452,
      0.0003161450594223736,
      0.0003284480494104014,
@@ -4320,7 +4342,7 @@
      3.858836037395896e-05,
      8.323889801151174e-05
     ],
-    "NSCLC cell types": [
+    "Lung cell types": [
      0.00790545741896706,
      0.005977376874780449,
      0.011189327891552414,
@@ -6310,6 +6332,113 @@
     "HER2ST all labels": "pathologist",
     "HER2ST tumour/non-tumour": "pathologist"
    }
+  },
+  "fig-maps": {
+   "columns": [
+    "Reference",
+    "PCA50",
+    "Same-graph mean",
+    "Tessera-ST"
+   ],
+   "a": {
+    "object": "NSCLC_Lung5_Rep2",
+    "display_field": "Lung5_Rep2|FOV15",
+    "cells_shown": 3176,
+    "cells_selected": 5945,
+    "arms": [
+     "PCA50",
+     "NeighborMean",
+     "Tessera"
+    ],
+    "ari_three_seed_mean": {
+     "PCA50": 0.05901660347242168,
+     "NeighborMean": 0.2075224085895613,
+     "Tessera": 0.23078833293609388
+    },
+    "printed": {
+     "PCA50": "ARI 0.06",
+     "NeighborMean": "ARI 0.21",
+     "Tessera": "ARI 0.23"
+    },
+    "key": [
+     "Lymphoid structure",
+     "Myeloid-enriched stroma",
+     "Plasmablast-enriched stroma",
+     "Stroma",
+     "Tumour interior",
+     "Tumour\u2013stroma boundary",
+     "Rare / unknown / unmatched"
+    ],
+    "map_points": [
+     122.31,
+     81.21
+    ]
+   },
+   "b": {
+    "object": "BCC_PatientA",
+    "display_field": "Run6057_Patient1|PatientA|FOV38",
+    "cells_shown": 2228,
+    "cells_selected": 5666,
+    "arms": [
+     "PCA50",
+     "NeighborMean",
+     "Tessera"
+    ],
+    "ari_three_seed_mean": {
+     "PCA50": 0.2899863211174601,
+     "NeighborMean": 0.24372517216367395,
+     "Tessera": 0.28874068094962424
+    },
+    "printed": {
+     "PCA50": "ARI 0.29",
+     "NeighborMean": "ARI 0.24",
+     "Tessera": "ARI 0.29"
+    },
+    "key": [
+     "Cancer cells",
+     "Endothelial",
+     "Fibroblast",
+     "Mono/Mac/DC",
+     "Neutrophil",
+     "Normal keratinocyte",
+     "Pericyte",
+     "Plasma cell",
+     "Rare / unknown / unmatched"
+    ],
+    "map_points": [
+     122.31,
+     122.6
+    ]
+   },
+   "c": {
+    "unit": "B1",
+    "target": "boundary_T1",
+    "spots": 295,
+    "arms": [
+     "PCA50",
+     "UniformSameGraph",
+     "Tessera"
+    ],
+    "ari_three_seed_mean": {
+     "PCA50": 0.5996176248617686,
+     "UniformSameGraph": 0.7111473344605065,
+     "Tessera": 0.7338137516059655
+    },
+    "printed": {
+     "PCA50": "ARI 0.60",
+     "UniformSameGraph": "ARI 0.71",
+     "Tessera": "ARI 0.73"
+    },
+    "key": [
+     "Tumour",
+     "Other tissue",
+     "Unassigned or unmatched"
+    ],
+    "map_points": [
+     122.31,
+     110.38
+    ]
+   }
   }
  },
  "inputs_sha256": {
@@ -6328,6 +6457,43 @@
   "results/revision-r3/W4/scores.csv": "479422af2b07298439b431b97f05b681f3016b3b10ffadf9d29f3b34247d2cf5",
   "results/revision-r3/W4/counterparts.csv": "52b0ed1253d75594490fcb3fc68a16573387f3c2353dcb8b8e5cc7a310496772",
   "results/revision-r3/W4/selection.csv": "9a7550927d456d6c9beb0508ccc673106821b3fe7e4489dac927191007451061",
-  "results/revision-r3/summary/p3_units.csv": "8c110baadd9252168061a6e66309e59b3320708ae65bc858d90945a210ca9883"
+  "results/revision-r3/summary/p3_units.csv": "8c110baadd9252168061a6e66309e59b3320708ae65bc858d90945a210ca9883",
+  "data/NSCLC_Lung5_Rep2/input.npz": "d710de0e3470385f2dcf110516ad22d668992a521c2b9bd7e8084753c5a3902b",
+  "data/NSCLC_Lung5_Rep2/input.json": "ff0d08fdb4d2d90c03b8bee0e3bfb80cda417dd6c0daf624f44cdc01e6fb118b",
+  "data/NSCLC_Lung6/input.json": "641fb4d03a4393784e7e6bd2f2b78f36a601be9ec34cce57d5c704a259ccfb67",
+  "data/NSCLC_Lung9_Rep1/input.json": "bdca68031d9b5a92a0cde7b7c50a9bec3ac85eadae34780d94f2419d8f78104c",
+  "data/NSCLC_Lung12/input.json": "f440df228c991e69fae19b35e1e2ab2e6f1f517e22c1ce8a039deadc66367f03",
+  "data/NSCLC_Lung13/input.json": "ba3b8fd785630c8f9f24e124c3a8a052a1b9d53b4261059c5ed0974874c458d9",
+  "results/NSCLC_Lung5_Rep2/PCA50-seed1.npz": "7c53e323cab3f8da250d421508e7b2b860c85887a736dbede3cf2559bf770751",
+  "results/NSCLC_Lung5_Rep2/PCA50-seed1.json": "ea583e11a260b87c82008f9752913275b473a717ac6033c923cac981928aaf1b",
+  "results/NSCLC_Lung5_Rep2/PCA50-seed2.json": "04fb1a61510fa68c1c77ad66a75c3b71c9fb63907561d1c8994351ae21fbce5d",
+  "results/NSCLC_Lung5_Rep2/PCA50-seed3.json": "ee13b0fa3004a7bd4558f66a90ffa8b63311a8fcb44571a7c7848a4b1fe281aa",
+  "results/NSCLC_Lung5_Rep2/NeighborMean-seed1.npz": "4afe1d585160e9562651462a9eec0109845b76c4d18aa1d664ab43a14e1f3798",
+  "results/NSCLC_Lung5_Rep2/NeighborMean-seed1.json": "b3856699453c5ac27e603a7a9cf1b9468497537a86b9db4bfa66b366d3402f63",
+  "results/NSCLC_Lung5_Rep2/NeighborMean-seed2.json": "84b9d13734c75a914a6616582ffe1172ed9171f3c997a9de5d6faf1d019155b7",
+  "results/NSCLC_Lung5_Rep2/NeighborMean-seed3.json": "58e84c76c679eb61d223efd1761a4ad5fb7520f0bf5048659db8fba1286908b8",
+  "results/NSCLC_Lung5_Rep2/Tessera-seed1.npz": "8c0b7f1b67862ff4380e5889205346ab2d38a8ffcdc0410cbf24859d79a31fd6",
+  "results/NSCLC_Lung5_Rep2/Tessera-seed1.json": "0690dc555b02b916266251875757b3b9e4d09f30cbbfc1922cb5a1ae5e770348",
+  "results/NSCLC_Lung5_Rep2/Tessera-seed2.json": "35abed3713073bf9e9b09acfe382541cc1e8653dc6b66eceac1cc1c568fe49f9",
+  "results/NSCLC_Lung5_Rep2/Tessera-seed3.json": "5c86ac9899d7c745ba008f5ab2b5a3efe743f94b597b12a925bb45e48bed6035",
+  "data/BCC_PatientA/input.npz": "c3a8aff77b78898ea67d6dfd618ccdef8a5772c8ed63656443a26a5d140e67cf",
+  "data/BCC_PatientA/input.json": "8e3509cd64ae3a89c1d567eec142e892fc45b084d108e6e8daf209ce43381d24",
+  "data/BCC_PatientB/input.json": "42efd3db995a65c7f19f3b81ef31281f38a56bddcc8344c9e9b793d0b4539ab2",
+  "data/BCC_PatientC/input.json": "fd08db30cd2a5e565e565e87455d467e1660b38f83128f17ae40116a6f58f1ff",
+  "data/BCC_PatientD/input.json": "fbb07d1963473b6e1437f26ef80c3d0bfcd9905674d7551468cd8c41e66e94ae",
+  "results/BCC_PatientA/PCA50-seed1.npz": "a93fd1a65610d67de02626a004e1c324f3290fa71288eac91905d7ce80b4841c",
+  "results/BCC_PatientA/PCA50-seed1.json": "b01b846ca105483d52c36f923fa278dba1dab81795235a185c264d32e3a52837",
+  "results/BCC_PatientA/PCA50-seed2.json": "ce9c383580c8c943be93d75f3145c4021f7a819053fd38cfad128459306e9871",
+  "results/BCC_PatientA/PCA50-seed3.json": "04aeacbbe615063d4e2bf9a244a4b25c50cd20e1ee0beaa214c830f6a7b01f06",
+  "results/BCC_PatientA/NeighborMean-seed1.npz": "852424dd9852d7883843496c54fe91dd2511684b298bf523b99c7164b78c3861",
+  "results/BCC_PatientA/NeighborMean-seed1.json": "156323bbe4f2d1af9b20c31054d777cdc75685ddb9e41d70364920799b2765c3",
+  "results/BCC_PatientA/NeighborMean-seed2.json": "386938b575ded043b92d8620b24ba8f8b814b341819e0f1cd869cf42664a5f4b",
+  "results/BCC_PatientA/NeighborMean-seed3.json": "8911ff323f27402a26a07194b12d54c16f131e866f69f703f20b3ff2133b9d78",
+  "results/BCC_PatientA/Tessera-seed1.npz": "11f61a2ffeac1a55dc6f1555a0bdee1bd0016cedd3ac1fcac02d9bcbbc6b72df",
+  "results/BCC_PatientA/Tessera-seed1.json": "0da883172f6c2465df0006f74a417a3b989cba73d16232c190b54f52e2fbb72a",
+  "results/BCC_PatientA/Tessera-seed2.json": "6f98b160099e334dc8808491e0b48e07a9894f1e15e639bec22e9900457fa79f",
+  "results/BCC_PatientA/Tessera-seed3.json": "55ca2ea299f7b4fbd13e2081dc25e61466a9f541324ba90504c5a570cab721b2",
+  "validation/validation-extension/results/run-hardening.json": "4f9b84665f96b54cf92714d2e890d4512f2f1eadabe5d6cb1702f2da419087f2",
+  "validation/validation-extension/results/hardening/partitions_boundary_T1.csv": "36c7854de13dfb0eccb58ef393a55432958b27949ea89d2cdcba9fedff21493a"
  }
 }

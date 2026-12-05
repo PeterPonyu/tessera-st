@@ -29,14 +29,17 @@ ARROW_LENGTH = 12
 ARROW_HALF_WIDTH = 4.5
 ARROW_STROKE = 2.8
 UNIT = S.W / 1356          # points per SVG unit at 100 % placement
-LETTER_UNITS = round(S.LETTER / UNIT, 1)   # 12-pt bold panel letter
-TITLE_UNITS = 24           # 8.8-pt panel title
+LETTER_UNITS = round(S.LETTER / UNIT, 1)   # bold panel letter at the statistical-figure size
+TITLE_UNITS = round(S.TITLE / UNIT, 1)     # panel title at the statistical-figure size
+TEXT_SCALE = 1.12          # labels 12 % larger than the submitted artwork (smallest 21 units -> 8.6 pt)
 FONT = 'Arial'
 SVG_NS = '{http://www.w3.org/2000/svg}'
 
 
 def text(x, y, value, size=23, color=INK, weight='normal', anchor='start', role=None):
     weight = 'bold' if role == 'panel-label' else 'normal'
+    if role is None:
+        size = round(size * TEXT_SCALE, 2)
     tag = f' data-role="{role}"' if role else ''
     return (f'<text x="{x:g}" y="{y:g}" font-family="{FONT}" font-size="{size:g}" fill="{INK}" '
             f'font-weight="{weight}" text-anchor="{anchor}"{tag}>{escape(value)}</text>')
@@ -162,7 +165,7 @@ def document(view_y, view_h, title, body):
 
 # ------------------------------------------------------------------ Figure 1
 def workflow():
-    b = [heading(35, 116, 'a', 'Assays and patients'), heading(495, 116, 'b', 'Identity before geometry'),
+    b = [heading(35, 116, 'a', 'Assays and patients'), heading(495, 116, 'b', 'Shared preprocessing'),
          heading(955, 116, 'c', 'Matched representations')]
     b += [rect(55, 145, 180, 110, PALE, 'none'), rect(250, 145, 155, 110, '#f2e8dd', 'none')]
     for i in range(5):
@@ -185,8 +188,8 @@ def workflow():
         b += [line(f'M971 {y + 26} H1010', c, 3, True), glyph, text(1095, y + 28, label, 22)]
     b += [line('M445 263 H478', INK, 3, True), line('M917 263 H942', INK, 3, True)]
     top = b
-    b = [heading(35, 490, 'd', 'Specified interventions'), heading(495, 490, 'e', 'Source-only transfer'),
-         heading(955, 490, 'f', 'Distinct evidence channels')]
+    b = [heading(35, 490, 'd', 'Component removals'), heading(495, 490, 'e', 'Source-only transfer'),
+         heading(955, 490, 'f', 'Separate readouts')]
     for x, c, label in [(57, BLUE, 'Gate'), (169, GREEN, 'Depth'), (281, ORANGE, 'Contrast')]:
         b += [network(x, 532, .63, c, True), line(f'M{x + 16} 613 H{x + 70}', c, 3), circle(x + 38, 613, 9, 'white', c, 3),
               text(x + 37, 654, label, 22, anchor='middle')]
@@ -223,7 +226,7 @@ def architecture():
           circle(1263, 179, 23, 'white', BLUE, 3), text(1263, 188, '+', 30, anchor='middle'),
           line('M1120 183 H1226', GREEN, 3, True), line('M624 136 V129 H1263 V147', BLUE, 2, True),
           text(1263, 254, 'Residual', 22, anchor='middle'),
-          text(975, 305, 'Normalize by gate sum → ReLU → dropout → LayerNorm', 21, anchor='middle')]
+          text(975, 305, 'Normalise by gate sum → ReLU → dropout → LayerNorm', 21, anchor='middle')]
     top = b
     b = [heading(35, 375, 'c', 'Three depths → attention → embedding')]
     xs = [62, 264, 466, 668]
@@ -233,18 +236,18 @@ def architecture():
         if i < 3:
             b.append(line(f'M{x + 78} 467 H{x + 179}', c, 3, True))
     for x, c, y in zip(xs[1:], [GREEN, ORANGE, PURPLE], [523, 538, 553]):
-        b.append(line(f'M{x + 35} 513 V{y} H881', c, 2, True))
-    b += [rect(898, 415, 185, 150, '#edf4ef', GREEN), text(990, 452, 'Depth attention', 23, anchor='middle')]
+        b.append(line(f'M{x + 35} 513 V{y} H868', c, 2, True))
+    b += [rect(885, 415, 211, 150, '#edf4ef', GREEN), text(990, 452, 'Depth attention', 23, anchor='middle')]
     for i, c in enumerate([GREEN, ORANGE, PURPLE]):
         b.append(rect(930 + i * 44, 484, 25, 28 + i * 13, c, c, 2))
-    b += [line('M1086 470 H1160', GREEN, 3, True), matrix(1179, 429, 5, 3, 17, BLUE),
+    b += [line('M1099 470 H1160', GREEN, 3, True), matrix(1179, 429, 5, 3, 17, BLUE),
           text(1203, 541, 'z : 32', 23, anchor='middle'),
           text(498, 619, 'Three 64-dimensional hidden states', 21, anchor='middle')]
     middle = b
     b = [heading(35, 682, 'd', 'Two training objectives'), heading(927, 682, 'e', 'Separate predictions')]
-    b += [matrix(58, 736, 4, 3, 17, BLUE), line('M120 769 H167', BLUE, 3, True), rect(185, 720, 165, 88, PALE, BLUE),
+    b += [matrix(58, 736, 4, 3, 17, BLUE), line('M120 769 H165', BLUE, 3, True), rect(177, 720, 181, 88, PALE, BLUE),
           text(268, 754, 'Decoder', 23, anchor='middle'), text(268, 790, '32 → 64 → q', 22, anchor='middle'),
-          line('M352 769 H395', BLUE, 3, True), matrix(413, 736, 4, 5, 17, BLUE),
+          line('M360 769 H399', BLUE, 3, True), matrix(413, 736, 4, 5, 17, BLUE),
           text(272, 848, 'Reconstruction MSE', 22, anchor='middle')]
     for x, y, c in [(611, 748, GREEN), (681, 748, GREEN), (651, 817, GRAY), (725, 817, GRAY), (796, 817, GRAY)]:
         b.append(circle(x, y, 14, c))
@@ -277,7 +280,7 @@ def lineage():
     b += [text(236, 437, 'Different targets; no pooled truth', 21, anchor='middle')]
     b += [matrix(534, 153, 5, 5, 16, BLUE), line('M626 192 H663', BLUE, 3, True), network(685, 168, .75, ORANGE, True),
           text(652, 283, 'Encoder uses X and E', 22, anchor='middle'),
-          text(534, 352, 'Reference', 21), line('M640 344 H700', GRAY, 2, True), text(712, 352, 'K = class count', 21),
+          text(534, 352, 'Reference', 21), line('M654 344 H714', GRAY, 2, True), text(726, 352, 'K = class count', 21),
           text(652, 404, 'Labels score the partition', 21, anchor='middle')]
     for i in range(4):
         b.append(patient(1000 + i * 52, 157, GREEN))
@@ -295,8 +298,7 @@ def lineage():
         for j in range(5):
             b.append(circle(317 + j * 30, 590 + i * 27, 6, [ORANGE, GREEN, PURPLE][(i + j) % 3]))
     b += [text(384, 735, 'Measured proteins', 23, anchor='middle'),
-          text(262, 789, 'No new pathology labels', 22, anchor='middle'),
-          text(262, 829, 'No invented tissue texture', 21, anchor='middle')]
+          text(262, 789, 'No new pathology labels', 22, anchor='middle')]
     for i, (y, c, label) in enumerate([(585, BLUE, 'Patient contrasts'), (685, GREEN, 'Seed variability'),
                                        (785, ORANGE, 'Descriptive gate')]):
         if i == 0:

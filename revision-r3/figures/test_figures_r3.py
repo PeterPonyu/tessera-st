@@ -5,12 +5,14 @@
 
 Values: the plot-data record written at draw time is compared with values recomputed here from
 the result tables and the summary record (the frozen regret function is the only shared code),
-and every number printed on a figure is found in the PDF text and equals the manuscript macro.
-Presentation: seven figures as vector PDF and 300-dpi PNG, 180 mm wide, Arial only and embedded,
-no unrenamed method label, no overlapping text; the encoder figure is checked once summary.json
-has P3 and is skipped before. Captions: one complete figure environment per command,
-self-contained, under about 130 words, and the caption file compiles with the macros and the
-figures as drawn.
+and every number printed on a figure is found in the PDF text and equals the manuscript macro
+(fig-maps: the ARI values of the supplementary map figures, recomputed from the saved fits).
+Presentation: eight figures as vector PDF and 300-dpi PNG, 180 mm wide, Arial only and embedded,
+text of at least 8 pt, no unrenamed method label, no overlapping text; fig-encoders at most 600 pt
+and fig-maps at most 520 pt tall; the encoder figure is checked once summary.json has P3 and is
+skipped before. Captions: one complete figure environment per command, self-contained, under
+about 130 words, and the caption file compiles with the macros and the figures as drawn
+(fig-maps joins COMMANDS once figures-r3.tex defines its caption command).
 """
 from __future__ import annotations
 
@@ -43,6 +45,7 @@ MINUS = '\u2212'
 LUNG = F.LUNG
 NEW = ('spinal', 'colorectal', 'wu_breast')
 COMMANDS = {'FigureConcept': ('fig-concept', 'fig:concept'), 'FigureDiagnostics': ('fig-diagnostics', 'fig:diagnostics'),
+            'FigureMaps': ('fig-maps', 'fig:maps'),
             'FigureConstruction': ('fig-construction', 'fig:construction'),
             'FigureProspective': ('fig-prospective', 'fig:prospective'),
             'FigureMechanism': ('fig-mechanism', 'fig:mechanism'), 'FigureEncoders': ('fig-encoders', 'fig:encoders'),
@@ -105,6 +108,7 @@ def test_files_and_geometry(name):
     info = subprocess.run(['pdfinfo', str(OUT / f'{name}.pdf')], check=True, capture_output=True, text=True).stdout
     width, height = map(float, re.search(r'Page size:\s+([\d.]+) x ([\d.]+) pts', info).groups())
     assert abs(width - WIDTH_PT) < .05 and 150 < height < 640, (name, width, height)
+    assert height <= {'fig-encoders': 600, 'fig-maps': 520}.get(name, 640), (name, height)  # one page with caption
     assert re.search(r'Pages:\s+1\b', info), name
     with Image.open(OUT / f'{name}.png') as im:
         assert tuple(round(v) for v in im.info['dpi']) == (300, 300), (name, im.info.get('dpi'))
@@ -131,7 +135,7 @@ def test_text_rules(name, plot):
     assert not re.search(r'Neighbou?r mean|[Ss]ix-neighbou?r|\bMean 6\b|_|\$', text), name
     audit = plot['audit'][name]
     assert audit['overlapping_text_runs'] == 0 and audit['text_outside_canvas'] == 0, audit
-    assert audit['min_text_points'] >= 7 and audit['letters'] == sorted(audit['letters'])
+    assert audit['min_text_points'] >= 8 and audit['letters'] == sorted(audit['letters'])  # type one point larger
     assert audit['letters'] == [chr(97 + i) for i in range(len(audit['letters']))], audit['letters']
 
 
@@ -265,7 +269,7 @@ def test_mechanism_values(plot, macros):
             assert int((d < 0).sum()) == int(macros['rPThreeBelow'])
     s = csv('W2/selection.csv')
     text = pdf_text('fig-mechanism')
-    targets = {'NSCLC regions': ('NSCLC', 'primary', 'Lung'), 'BCC cell types': ('BCC', 'primary', 'Bcc'),
+    targets = {'Lung regions': ('NSCLC', 'primary', 'Lung'), 'BCC cell types': ('BCC', 'primary', 'Bcc'),
                'HER2ST all labels': ('HER2ST', 'all', 'Her'), 'HER2ST tumour/non-tumour': ('HER2ST', 'boundary_T1', 'Tumor')}
     pairings = {'K/K': ('kmeans', 'kmeans'), 'K/L': ('kmeans', 'leiden'), 'L/K': ('leiden', 'kmeans'),
                 'L/L': ('leiden', 'leiden')}
@@ -282,7 +286,7 @@ def test_mechanism_values(plot, macros):
             printed.append(macro)
         assert len(rec['units']) == int(macros[f'rLeiden{short}N'])
         for clipped in rec['clipped']:
-            assert clipped['value'] > .43 and clipped['printed'] == f"{clipped['value']:.2f}"
+            assert clipped['value'] > .43 and clipped['printed'] == f"{clipped['value']:+.3f}"  # printed like the means
             assert clipped['printed'] in text
     for value in printed:
         assert value in text, value
@@ -440,13 +444,42 @@ def test_noise_gains_panel_c_when_repeats_appear(tmp_path):
     subprocess.run([sys.executable, str(HERE / 'figures_r3.py'), 'fig-noise'], check=True, env=env, cwd=tmp_path,
                    capture_output=True, text=True)
     record = json.loads((tmp_path / 'qa/plot-data.json').read_text())['plot_data']['fig-noise']
-    assert record['panels'] == 3 and set(record['c']) == {'NSCLC regions', 'NSCLC cell types', 'HER2ST all labels',
+    assert record['panels'] == 3 and set(record['c']) == {'Lung regions', 'Lung cell types', 'HER2ST all labels',
                                                           'HER2ST compartments', 'HER2ST tumour/non-tumour'}
     assert all(abs(v - .002) < 1e-9 for values in record['c'].values() for v in values)
     assert (tmp_path / 'out' / F.NOISE_PANEL_C).exists()
     text = subprocess.run(['pdftotext', str(tmp_path / 'out/fig-noise.pdf'), '-'], check=True, capture_output=True,
                           text=True).stdout
     assert 'Same-seed GPU repeats' in text
+
+
+# ----------------------------------------------------------------- fig-maps
+def test_maps_values(plot):
+    """The ARI under each map is the supplementary map figures' value: the mean over seeds 1-3 of the saved fits
+    (a, b) or the hardening value of the HER2ST patient with the highest same-graph-mean ARI (c)."""
+    p = plot['plot_data']['fig-maps']
+    text = pdf_text('fig-maps')
+    assert p['columns'] == ['Reference', 'PCA50', 'Same-graph mean', 'Tessera-ST']
+    for letter, name in (('a', 'NSCLC_Lung5_Rep2'), ('b', 'BCC_PatientA')):
+        rec = p[letter]
+        assert rec['object'] == name and rec['arms'] == ['PCA50', 'NeighborMean', 'Tessera'], letter
+        for arm in rec['arms']:
+            seeds = [json.loads((F.S.RESULTS / name / f'{arm}-seed{s}.json').read_text())['scores']['ari']
+                     for s in (1, 2, 3)]
+            assert abs(rec['ari_three_seed_mean'][arm] - np.mean(seeds)) < 1e-12, (letter, arm)
+            assert rec['printed'][arm] == f'ARI {np.mean(seeds):.2f}' and rec['printed'][arm] in text, (letter, arm)
+        meta = json.loads((F.S.DATA / name / 'input.json').read_text())
+        assert rec['display_field'] == meta['display_field']
+        assert rec['cells_shown'] == meta['field_counts'][meta['display_field']] and rec['cells_selected'] == meta['n_selected']
+        assert f"{rec['cells_shown']:,} of {rec['cells_selected']:,} cells" in text
+    per = json.loads((F.S.EXTR / 'run-hardening.json').read_text())['result']['targets']['boundary_T1']['per_unit']
+    unit = sorted(per, key=lambda u: per[u]['UniformSameGraph'])[-1]
+    rec = p['c']
+    assert rec['unit'] == unit and rec['arms'] == ['PCA50', 'UniformSameGraph', 'Tessera']
+    for arm in rec['arms']:
+        assert rec['ari_three_seed_mean'][arm] == per[unit][arm], arm
+        assert rec['printed'][arm] == f'ARI {per[unit][arm]:.2f}'.replace('-', MINUS) and rec['printed'][arm] in text
+    assert f'patient {unit[0]}' in text
 
 
 # -------------------------------------------------------------- fig-concept
@@ -456,7 +489,7 @@ def test_concept_numbers(plot, macros):
         macros['rCalDatasets'], macros['rCalTargets'], macros['rPOneUnits'], macros['rPOneTargets'])
     text = pdf_text('fig-concept')
     assert f"{macros['rCalDatasets']} datasets, {macros['rCalTargets']} targets" in text
-    assert f"{macros['rPOneUnits']} patients and animals, {macros['rPOneTargets']} targets" in text
+    assert f"{macros['rPOneUnits']} mice and patients, {macros['rPOneTargets']} targets" in text
 
 
 # ------------------------------------------------------------------ captions

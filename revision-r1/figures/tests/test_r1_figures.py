@@ -34,7 +34,7 @@ JOURNAL = PROJECT / 'manuscripts/scientific-reports/source/manuscript/journal-fi
 EXPECTED = [f'figure-0{i}' for i in range(1, 10)] + [f'figure-S{i}' for i in range(1, 17)]
 SUMMARY = PROJECT / 'results/revision-r1/summary'
 TARGETS = [('NSCLC', 'primary', 'NSCLC regions'), ('BCC', 'primary', 'BCC cell types'),
-           ('HER2ST', 'all', 'HER2ST, all labels'), ('HER2ST', 'boundary_T1', 'HER2ST, tumor boundary')]
+           ('HER2ST', 'all', 'HER2ST all labels'), ('HER2ST', 'boundary_T1', 'HER2ST tumour/non-tumour')]
 
 
 def text(path):
@@ -136,7 +136,7 @@ def test_ari_badges_unchanged(old, new):
 
 def test_external_badges_unchanged():
     def badges(path):
-        return Counter(numbers(t) for t in re.findall(r'(?m)^[−−-]?\d\.\d\d$', text(path)))
+        return Counter(numbers(t) for t in re.findall(r'(?m)^(?:ARI )?([−−-]?\d\.\d\d)$', text(path)))  # values now read 'ARI 0.00'
     before, after = badges(JOURNAL / 'figure16-external-maps.pdf'), badges(PDF / 'figure-S8.pdf')
     assert len(before) and before == after, (before, after)
 
