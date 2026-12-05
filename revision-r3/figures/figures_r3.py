@@ -1342,15 +1342,40 @@ def swatch(ax, x, y, colour, size=5.0):
     ax.add_patch(Rectangle((x, y - size), size, size, facecolor=colour, edgecolor='none', zorder=3))
 
 
+def mini_matrix(ax, x, y, rows, cols, cw, ch, shades, seed):
+    """A small heat-map icon of a data matrix (illustration only)."""
+    rng = np.random.default_rng(seed)
+    for r in range(rows):
+        for q in range(cols):
+            ax.add_patch(Rectangle((x + q * cw, y + r * ch), cw - .7, ch - .7, facecolor=shades[rng.integers(len(shades))],
+                                   edgecolor='none', zorder=3))
+
+
+def frame_graph(ax, x0, y0, w, h, seed, label):
+    """One frame (imaging field or section) with its within-frame nearest-neighbour graph."""
+    rng = np.random.default_rng(seed)
+    ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle='round,pad=0,rounding_size=3', facecolor='#f3f5f7',
+                                edgecolor=LIGHT, lw=.8, zorder=1))
+    ax.text(x0 + 4, y0 + 9, label, ha='left', va='baseline', fontsize=NOTE, zorder=4)
+    gx, gy = np.meshgrid(np.linspace(x0 + 9, x0 + w - 9, 6), np.linspace(y0 + 17, y0 + h - 7, 3))
+    pts = np.column_stack([gx.ravel(), gy.ravel()]) + rng.uniform(-3.2, 3.2, (gx.size, 2))
+    for i, p in enumerate(pts):
+        near = np.argsort(np.hypot(*(pts - p).T))[1:4]
+        for j in near:
+            ax.plot(*pts[[i, j]].T, color='#9aa5ad', lw=.9, zorder=2)
+    for p in pts:
+        ax.add_patch(Circle(p, 2.6, facecolor='#5f6b73', edgecolor='white', lw=.6, zorder=3))
+
+
 def fig_concept():
     m = macros()
     datasets, targets = m['rCalDatasets'], m['rCalTargets']
     units, new_targets = m['rPOneUnits'], m['rPOneTargets']
     tissue = synthetic_tissue()
-    cv = Canvas(600, width=W)
+    cv = Canvas(700, width=W)
     top = 0.0
     gap = 14.0
-    wa = 320.0   # wide enough for the removal chips of panel c in two rows
+    wa = 320.0   # wide enough for the removal chips of panel e in two rows
     h1 = 146.0
 
     # a: one tissue, three references
@@ -1427,67 +1452,158 @@ def fig_concept():
         bx.text(cx, iy + ih + 22, l1, ha='center', va='baseline', fontsize=NOTE)
         bx.text(cx, iy + ih + 32, l2, ha='center', va='baseline', fontsize=NOTE)
 
-    # c: matched attribution on the encoder's own graph
+    # c: one input and one graph rule for every encoder
     y2 = top + h1 + 8
-    h2 = 144.0
-    cv.header(0, y2, 'c', 'Matched attribution')
-    cx = schematic_axes(cv, 0, y2 + HEADER, wa, h2 - HEADER)
+    h2 = 150.0
+    wc = 236.0
+    cv.header(0, y2, 'c', 'Shared input and graphs')
+    cc = schematic_axes(cv, 0, y2 + HEADER, wc, h2 - HEADER)
+    rng = np.random.default_rng(7)
+    cc.add_patch(FancyBboxPatch((2, 4), 48, 34, boxstyle='round,pad=0,rounding_size=2.5', facecolor='white',
+                                edgecolor=LIGHT, lw=.8, zorder=1))
+    for _ in range(52):  # single cells: many small observations
+        cc.add_patch(Circle((5 + rng.uniform(0, 42), 7 + rng.uniform(0, 28)), 1.35,
+                            facecolor=CLASS_COLOR[CLASSES[rng.integers(3)]], edgecolor='none', zorder=2))
+    cc.add_patch(FancyBboxPatch((58, 4), 48, 34, boxstyle='round,pad=0,rounding_size=2.5', facecolor='white',
+                                edgecolor=LIGHT, lw=.8, zorder=1))
+    for r in range(4):  # spots: fewer, larger observations on a lattice, each a mixture
+        for q in range(5):
+            cc.add_patch(Circle((65 + q * 8.6 + 4.3 * (r % 2), 10 + r * 7.2), 3.2, facecolor='#d9b8a8' if (r + q) % 3 else
+                                '#e8d9a6', edgecolor='none', zorder=2))
+    cc.text(26, 49, 'Cells', ha='center', va='baseline', fontsize=NOTE)
+    cc.text(82, 49, 'Spots', ha='center', va='baseline', fontsize=NOTE)
+    arrow(cc, (112, 21), (125, 21))
+    mini_matrix(cc, 128, 4, 6, 7, 6.0, 5.67, ['#dfe6eb', '#bfccd6', '#9fb2c0', '#7d93a4'], seed=3)
+    cc.text(149, 49, 'Expression', ha='center', va='baseline', fontsize=NOTE)
+    arrow(cc, (176, 21), (189, 21))
+    mini_matrix(cc, 192, 4, 6, 3, 6.0, 5.67, ['#d9eeee', '#a9d8d8', '#6fbcbc', '#3f9f9f'], seed=5)
+    cc.text(201, 49, 'PCA50', ha='center', va='baseline', fontsize=NOTE)
+    fw = (wc - 2 - 2 - 14) / 2
+    frame_graph(cc, 2, 60, fw, 46, seed=11, label='Frame 1')
+    frame_graph(cc, 2 + fw + 14, 60, fw, 46, seed=12, label='Frame 2')
+    xm = 2 + fw + 7
+    cc.plot([xm, xm], [64, 102], color=TESSERA, lw=.9, ls=DASH, zorder=2)
+    cc.text(xm, 86, '×', ha='center', va='center', fontsize=TICK, color=TESSERA,
+            bbox=dict(boxstyle='square,pad=0.08', facecolor='white', edgecolor='none'), zorder=5)
+    cc.text(2, 117, 'Nearest neighbours within each frame, none across', ha='left', va='baseline', fontsize=NOTE)
+    cc.text(2, 127, 'Same input, graph rule and clustering for every encoder', ha='left', va='baseline',
+            fontsize=NOTE)
+
+    # d: the Tessera-ST computation
+    xd = wc + gap
+    wd = W - xd
+    cv.header(xd, y2, 'd', 'Tessera-ST computation')
+    dd = schematic_axes(cv, xd, y2 + HEADER, wd, h2 - HEADER)
+    dd.plot([8, 24], [12, 30], color='#9aa5ad', lw=1.0, zorder=2)
+    for p in ((8, 12), (24, 30), (6, 32), (28, 8)):
+        dd.add_patch(Circle(p, 3.6, facecolor='#5f6b73', edgecolor='white', lw=.6, zorder=3))
+    dd.plot([6, 24], [32, 30], color='#9aa5ad', lw=.8, zorder=2)
+    dd.plot([28, 24], [8, 30], color='#9aa5ad', lw=.8, zorder=2)
+    layer = [('Edge gate from state', 'difference, distance'), ('Gate-weighted', 'neighbour mean'),
+             ('Residual,', 'layer norm')]
+    lw_ = [cv.text_width(list(pair), NOTE) + 10 for pair in layer]
+    gap_d = (wd - 38 - sum(lw_) - 2) / 3
+    bx0 = 38 + gap_d
+    for k, ((l1, l2), w_) in enumerate(zip(layer, lw_)):
+        dd.add_patch(FancyBboxPatch((bx0, 6), w_, 28, boxstyle='round,pad=0,rounding_size=3',
+                                    facecolor='#f6e1d7', edgecolor=TESSERA, lw=.8, zorder=3))
+        dd.text(bx0 + w_ / 2, 17.5, l1, ha='center', va='baseline', fontsize=NOTE, zorder=5)
+        dd.text(bx0 + w_ / 2, 27.5, l2, ha='center', va='baseline', fontsize=NOTE, zorder=5)
+        arrow(dd, (bx0 - gap_d + 2 if k else 32, 20), (bx0 - 1.5, 20))
+        bx0 += w_ + gap_d
+    dd.text(38 + gap_d, 46, 'One gated layer; three are stacked', ha='left', va='baseline', fontsize=NOTE)
+    fills = ['#d9eeee', '#e2edd6', '#f6e1d7']
+    lx = 2.0
+    for k in range(3):
+        box(dd, lx, 56, 40, 17, f'Layer {k + 1}', GUIDE, fills[k], size=NOTE)
+        if k:
+            arrow(dd, (lx - 8, 64.5), (lx - 1.5, 64.5))
+        lx += 48
+    att_w = cv.text_width(['Depth attention'], NOTE) + 12
+    box(dd, lx + 4, 56, att_w, 17, 'Depth attention', INK, 'white', size=NOTE)
+    arrow(dd, (lx - 6, 64.5), (lx + 2.5, 64.5))
+    zx = lx + 4 + att_w + 10
+    box(dd, zx, 56, wd - zx - 2, 17, 'z, 32-d', TESSERA, '#f6e1d7', size=NOTE)
+    arrow(dd, (zx - 8.5, 64.5), (zx - 1.5, 64.5))
+    dd.text(2, 85, 'Three 64-dimensional states, weighted by attention', ha='left', va='baseline', fontsize=NOTE)
+    rec_w = cv.text_width(['Reconstruction'], NOTE) + 12
+    box(dd, 2, 96, rec_w, 17, 'Reconstruction', GUIDE, '#eef1f3', size=NOTE)
+    dd.text(2 + rec_w + 7, 108, '+', ha='center', va='baseline', fontsize=TICK)
+    con = 'Gated contrastive term'
+    con_w = cv.text_width([con], NOTE) + 12
+    box(dd, 2 + rec_w + 14, 96, con_w, 17, con, TESSERA, 'white', size=NOTE)
+    km_w = cv.text_width(['K-means'], NOTE) + 12
+    box(dd, wd - 2 - km_w, 96, km_w, 17, 'K-means', GUIDE, 'white', size=NOTE)
+    arrow(dd, (wd - 2 - km_w / 2, 73.5), (wd - 2 - km_w / 2, 94.5))
+    assert 2 + rec_w + 14 + con_w + 8 <= wd - 2 - km_w, 'panel d objectives would touch the K-means box'
+    dd.text(2, 127, 'Contrast: spatial neighbours against 10 random negatives', ha='left', va='baseline',
+            fontsize=NOTE)
+
+    # e: matched attribution on the encoder's own graph
+    y3 = y2 + h2 + 8
+    h3 = 160.0
+    cv.header(0, y3, 'e', 'Matched attribution')
+    ex = schematic_axes(cv, 0, y3 + HEADER, wa, h3 - HEADER)
     nodes = np.array([[14, 30], [30, 16], [30, 44], [48, 30], [62, 14], [62, 46], [44, 58]], float)
     edges = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5), (2, 6), (6, 5), (1, 4)]
     for a_, b_ in edges:
-        cx.plot(*nodes[[a_, b_]].T, color='#9aa5ad', lw=1.0, zorder=2)
+        ex.plot(*nodes[[a_, b_]].T, color='#9aa5ad', lw=1.0, zorder=2)
     for p in nodes:
-        cx.add_patch(Circle(p, 4.2, facecolor='#5f6b73', edgecolor='white', lw=.8, zorder=3))
-    cx.text(38, 76, 'Encoder graph', ha='center', va='baseline', fontsize=NOTE)
-    cx.text(38, 86, 'and depth L', ha='center', va='baseline', fontsize=NOTE)
+        ex.add_patch(Circle(p, 4.2, facecolor='#5f6b73', edgecolor='white', lw=.8, zorder=3))
+    ex.text(38, 76, 'Encoder graph', ha='center', va='baseline', fontsize=NOTE)
+    ex.text(38, 86, 'and depth L', ha='center', va='baseline', fontsize=NOTE)
     bw, bh, bx0 = 112.0, 17.0, 98.0
     rows = [('Encoder, L steps', TESSERA, '#f6e1d7'), ('Propagation, L steps', PROPAGATION, '#d9eeee'),
             ('Same-graph mean', SAME_GRAPH, '#e5eaed')]
     ys = [6.0, 33.0, 60.0]
     for (text, edge, fill), y in zip(rows, ys):
-        box(cx, bx0, y, bw, bh, text, edge, fill)
-        arrow(cx, (72, 30 + (y + bh / 2 - 39) * .55), (bx0 - 2, y + bh / 2))
+        box(ex, bx0, y, bw, bh, text, edge, fill)
+        arrow(ex, (72, 30 + (y + bh / 2 - 39) * .55), (bx0 - 2, y + bh / 2))
     right = bx0 + bw
-    cx.plot([right + 8, right + 14, right + 14, right + 8], [ys[0] + bh / 2, ys[0] + bh / 2, ys[2] + bh / 2,
+    ex.plot([right + 8, right + 14, right + 14, right + 8], [ys[0] + bh / 2, ys[0] + bh / 2, ys[2] + bh / 2,
                                                            ys[2] + bh / 2], color=INK, lw=.8, zorder=2)
-    arrow(cx, (right + 14, 39), (right + 26, 39))
+    arrow(ex, (right + 14, 39), (right + 26, 39))
     for i, line in enumerate(['Same input', 'and clustering;', 'ARI difference', 'per patient']):
-        cx.text(right + 30, 29.5 + 10 * i, line, ha='left', va='baseline', fontsize=NOTE)
+        ex.text(right + 30, 29.5 + 10 * i, line, ha='left', va='baseline', fontsize=NOTE)
+    depth_line = 'Depth L: ' + ', '.join(f'{ENCODER_NAME[e]} {ENCODER_DEPTH[e]}' for e in ENCODERS)
+    ex.text(bx0, 94, depth_line, ha='left', va='baseline', fontsize=NOTE)
     # the five Tessera-ST removals, named as in fig-encoders (c) and the Methods, in two rows
     chip_rows = [[name.replace('\n', ' ') for _, name in REMOVALS['tessera'][:3]],
                  [name.replace('\n', ' ') for _, name in REMOVALS['tessera'][3:]]]
     chip_h, chip_gap = 12.0, 3.5
-    chip_y0 = h2 - HEADER - 2 * chip_h - chip_gap - 2.0
+    chip_y0 = h3 - HEADER - 2 * chip_h - chip_gap - 2.0
     label_text = 'Tessera-ST removals:'
-    cx.text(1.5, chip_y0 + 8.5, label_text, ha='left', va='baseline', fontsize=NOTE)
+    ex.text(1.5, chip_y0 + 8.5, label_text, ha='left', va='baseline', fontsize=NOTE)
     row0_x = 1.5 + cv.text_width([label_text], NOTE) + 6.0
     for r, (x_start, names) in enumerate([(row0_x, chip_rows[0]), (1.5, chip_rows[1])]):
         chip_x = x_start
         chip_y = chip_y0 + r * (chip_h + chip_gap)
         for text in names:
             width = cv.text_width([text], NOTE) + 8
-            cx.add_patch(FancyBboxPatch((chip_x, chip_y), width, chip_h, boxstyle='round,pad=0,rounding_size=2.5',
+            ex.add_patch(FancyBboxPatch((chip_x, chip_y), width, chip_h, boxstyle='round,pad=0,rounding_size=2.5',
                                         facecolor='white', edgecolor=TESSERA, lw=.7, zorder=3))
-            cx.text(chip_x + width / 2, chip_y + chip_h / 2, text, ha='center', va='center', fontsize=NOTE, zorder=4)
+            ex.text(chip_x + width / 2, chip_y + chip_h / 2, text, ha='center', va='center', fontsize=NOTE, zorder=4)
             chip_x += width + 5
-        assert chip_x - 5 <= wa, ('removal chips overflow panel c', r, chip_x)
+        assert chip_x - 5 <= wa, ('removal chips overflow panel e', r, chip_x)
 
-    # d: the prospective protocol
-    cv.header(xb, y2, 'd', 'Prospective protocol')
-    dx = schematic_axes(cv, xb, y2 + HEADER, wb, h2 - HEADER)
-    steps = [('Calibration', f'{datasets} datasets, {targets} targets'),
-             ('Protocol frozen', 'and publicly deposited'),
-             ('Three prospective cohorts', 'expression data downloaded after it'),
-             ('Prospective tests', f'{units} mice and patients, {new_targets} targets')]
-    ys = [8.0, 35.0, 62.0, 89.0]
-    dx.plot([9, 9], [ys[0], ys[-1]], color='#9aa5ad', lw=1.2, zorder=1)
-    for i in range(3):
-        arrow(dx, (9, ys[i] + 9), (9, ys[i + 1] - 5.5), colour='#7d8a93', lw=1.0, scale=6)
-    for (l1, l2), y, fill in zip(steps, ys, ['#5f6b73', INK, '#5f6b73', '#5f6b73']):
-        dx.add_patch(Circle((9, y), 4.0, facecolor=fill, edgecolor='white', lw=.8, zorder=3))
-        dx.text(20, y - 1.5, l1, ha='left', va='baseline', fontsize=TICK)
-        dx.text(20, y + 8.5, l2, ha='left', va='baseline', fontsize=NOTE)
-    cv.resize(y2 + h2)
+    # f: the three tiers of analysis, from the controls audit to the prospective tests
+    cv.header(xb, y3, 'f', 'Three tiers of analysis')
+    fx = schematic_axes(cv, xb, y3 + HEADER, wb, h3 - HEADER)
+    steps = [('Controls audit of Tessera-ST', 'tuned controls, held-out patients', '#b4bdc4', ''),
+             ('Exploratory calibration', f'{datasets} datasets, {targets} targets', '#7d8a93', '1'),
+             ('Protocol frozen', 'and publicly deposited', '#3a3a3a', ''),
+             ('Pre-specified tests', f'{units} mice and patients, {new_targets} targets', INK, '2'),
+             ('Secondary analyses', 'reported descriptively', '#7d8a93', '3')]
+    ys = [9.0, 36.0, 63.0, 90.0, 117.0]
+    fx.plot([9, 9], [ys[0], ys[-1]], color='#c3ccd4', lw=1.2, zorder=1)
+    for (l1, l2, fill, tier), y in zip(steps, ys):
+        r_ = 5.6 if tier else 3.6
+        fx.add_patch(Circle((9, y), r_, facecolor=fill, edgecolor='white', lw=.8, zorder=3))
+        if tier:
+            fx.text(9, y + .2, tier, ha='center', va='center', fontsize=NOTE, color='white', zorder=4)
+        fx.text(21, y - 1.5, l1, ha='left', va='baseline', fontsize=TICK)
+        fx.text(21, y + 8.5, l2, ha='left', va='baseline', fontsize=NOTE)
+    cv.resize(y3 + h3)
     return save(cv, 'fig-concept', {'printed': {'datasets': datasets, 'targets': targets, 'units': units,
                                                 'new_targets': new_targets},
                                     'synthetic_cells': int(len(tissue['xy']))})

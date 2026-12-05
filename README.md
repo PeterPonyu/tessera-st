@@ -6,7 +6,7 @@ diagnostics for attributing the gains of spatial encoders* by Zeyu Fu, Tianfei R
 
 | Record | Identifier |
 |---|---|
-| Code archive of this version (tag `2026.12.05`) | [doi:10.5281/zenodo.24854497](https://doi.org/10.5281/zenodo.24854497) |
+| Code archive, every version (this version is tag `2026.12.05.2`) | [doi:10.5281/zenodo.23101190](https://doi.org/10.5281/zenodo.23101190) |
 | Data: derived inputs, results, fit records and the source data of every figure and table | [doi:10.6084/m9.figshare.35231782](https://doi.org/10.6084/m9.figshare.35231782) |
 | Analysis protocol for the prospective cohorts, deposited before their expression data were downloaded | [doi:10.5281/zenodo.24303149](https://doi.org/10.5281/zenodo.24303149) |
 

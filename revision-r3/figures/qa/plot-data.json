@@ -5,22 +5,26 @@
     "a",
     "b",
     "c",
-    "d"
+    "d",
+    "e",
+    "f"
    ],
    "min_text_points": 8.0,
    "max_text_points": 9.5,
-   "text_runs_checked": 51,
+   "text_runs_checked": 88,
    "overlapping_text_runs": 0,
    "text_outside_canvas": 0,
    "canvas_points": [
     510.24,
-    298.0
+    472.0
    ],
    "panel_letters": [
     "a",
     "b",
     "c",
-    "d"
+    "d",
+    "e",
+    "f"
    ],
    "letter_axes_clearance_points": 1.0
   },

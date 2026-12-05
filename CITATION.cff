@@ -2,13 +2,13 @@ cff-version: 1.2.0
 message: "Please cite the article and this code archive when using this code."
 type: software
 title: "Matched neighbourhood controls and annotation diagnostics for attributing the gains of spatial encoders: source code"
-version: "2026.12.05"
+version: "2026.12.05.2"
 date-released: "2026-12-05"
 authors:
   - family-names: Fu
     given-names: Zeyu
     orcid: "https://orcid.org/0009-0001-8329-0108"
-doi: "10.5281/zenodo.24854497"
+doi: "10.5281/zenodo.23101190"
 license: MIT
 repository-code: "https://github.com/PeterPonyu/tessera-st"
 abstract: "Source code of Tessera-ST, a gated graph encoder for spatial omics, and of a study that compares spatial encoders (Tessera-ST, GraphST and STAGATE) with parameter-free propagation on their own graphs and diagnoses how strongly reference annotations favour spatial smoothing. Author-owned code is MIT licensed; third-party material keeps its source terms (LICENSING.md)."

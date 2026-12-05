@@ -533,7 +533,7 @@ def test_caption_environments():
         assert n <= 130, (command, n)
         assert not re.search(r'\\(cite|ref|eqref|autoref)|[Ss]ee Fig|Fig\.|Figure|\.pdf|\.csv|\.json|_', caption), command
         assert not re.search(r'\b(W1b?|W[2-6]|P[123]|SESOI|ContrastNoMP|h_adj|g_star|kappa_self|tessera_)\b', caption), command
-        letters = list(dict.fromkeys(re.findall(r'\(([a-e])\)', caption)))  # first mention of each panel
+        letters = list(dict.fromkeys(re.findall(r'\(([a-f])\)', caption)))  # first mention of each panel
         assert letters == sorted(letters), (command, letters)
     assert not re.search(r'^%\s*\\newcommand\{\\FigureEncoders\}', src, re.M)  # the template line is replaced
 
@@ -544,7 +544,7 @@ def test_caption_panels_match_figures(plot):
         if stem == 'fig-encoders' and not ENCODERS_READY:
             continue
         caption, _ = caption_text(parts[command])
-        described = set(re.findall(r'\(([a-e])\)', caption))
+        described = set(re.findall(r'\(([a-f])\)', caption))
         drawn = set(plot['audit'][stem]['letters'])
         if stem == 'fig-noise' and (OUT / F.NOISE_PANEL_C).exists():
             described.add('c')  # described by the conditional sentence defined above the figure commands

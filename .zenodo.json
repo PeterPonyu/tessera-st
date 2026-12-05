@@ -6,10 +6,10 @@
       "orcid": "0009-0001-8329-0108"
     }
   ],
-  "version": "2026.12.05",
+  "version": "2026.12.05.2",
   "upload_type": "software",
   "license": "other-open",
-  "description": "<p>Source code for the article <i>Matched neighbourhood controls and annotation diagnostics for attributing the gains of spatial encoders</i> by Zeyu Fu, Tianfei Ran and Jie Li (submitted to <i>Frontiers in Genetics</i>). It contains Tessera-ST, a gated graph encoder for spatial omics (Python package <code>tessera_st</code>); adapters that run GraphST and STAGATE unmodified on graphs kept within each frame; the annotation diagnostics; the parameter-free counterparts matched to each encoder's own graph and depth; the component removals; and every analysis, table and figure script of the study, with tests.</p><p><b>Layout.</b> <code>src/</code>: Tessera-ST. <code>revision-r3/</code>: annotation diagnostics, construction-scale experiment, prospective test and encoder comparison, with the analysis protocol and its recorded departures. <code>revision-r1/</code>: budget, tuning, cluster-number and native-method analyses, and the code of the supplementary figures. <code>current-release/</code>: code and saved score tables of the original controls audit. <code>experiments/</code> and <code>tests/</code>: package experiments and tests.</p><p><b>Data.</b> Derived inputs, results, fit records and the source data of every figure and table are on Figshare: <a href=\"https://doi.org/10.6084/m9.figshare.35231782.v1\">doi:10.6084/m9.figshare.35231782.v1</a>. The analysis protocol for the prospective cohorts, deposited before their expression data were downloaded, is <a href=\"https://doi.org/10.5281/zenodo.24303149\">doi:10.5281/zenodo.24303149</a>.</p><p><b>Reproduction.</b> README.md describes three levels: regenerate tables and figures from the saved results (minutes), refit the analyses from the derived inputs, and rebuild the inputs from the public sources.</p><p><b>Licence.</b> Author-written code: MIT. Author-generated tables: CC BY 4.0. Third-party material keeps its source terms (LICENSING.md and NOTICE.md).</p><p>Identical to tag <a href=\"https://github.com/PeterPonyu/tessera-st/tree/2026.12.05\">2026.12.05</a> of the GitHub repository. Earlier versions of this record keep the complete earlier analysis archives, including retained arrays and model states.</p>",
+  "description": "<p>Source code for the article <i>Matched neighbourhood controls and annotation diagnostics for attributing the gains of spatial encoders</i> by Zeyu Fu, Tianfei Ran and Jie Li (submitted to <i>Frontiers in Genetics</i>). It contains Tessera-ST, a gated graph encoder for spatial omics (Python package <code>tessera_st</code>); adapters that run GraphST and STAGATE unmodified on graphs kept within each frame; the annotation diagnostics; the parameter-free counterparts matched to each encoder's own graph and depth; the component removals; and every analysis, table and figure script of the study, with tests.</p><p><b>Layout.</b> <code>src/</code>: Tessera-ST. <code>revision-r3/</code>: annotation diagnostics, construction-scale experiment, prospective test and encoder comparison, with the analysis protocol and its recorded departures. <code>revision-r1/</code>: budget, tuning, cluster-number and native-method analyses, and the code of the supplementary figures. <code>current-release/</code>: code and saved score tables of the original controls audit. <code>experiments/</code> and <code>tests/</code>: package experiments and tests.</p><p><b>Data.</b> Derived inputs, results, fit records and the source data of every figure and table are on Figshare: <a href=\"https://doi.org/10.6084/m9.figshare.35231782\">doi:10.6084/m9.figshare.35231782</a>. The analysis protocol for the prospective cohorts, deposited before their expression data were downloaded, is <a href=\"https://doi.org/10.5281/zenodo.24303149\">doi:10.5281/zenodo.24303149</a>.</p><p><b>Reproduction.</b> README.md describes three levels: regenerate tables and figures from the saved results (minutes), refit the analyses from the derived inputs, and rebuild the inputs from the public sources.</p><p><b>Licence.</b> Author-written code: MIT. Author-generated tables: CC BY 4.0. Third-party material keeps its source terms (LICENSING.md and NOTICE.md).</p><p>Identical to tag <a href=\"https://github.com/PeterPonyu/tessera-st/tree/2026.12.05.2\">2026.12.05.2</a> of the GitHub repository. Earlier versions of this record keep the complete earlier analysis archives, including retained arrays and model states.</p>",
   "keywords": [
     "spatial transcriptomics",
     "spatial domains",
@@ -25,7 +25,7 @@
   "notes": "Funding: Science and Technology Innovation Capacity Enhancement Special Project of Army Medical University (grant no. 2023XJS34).",
   "related_identifiers": [
     {
-      "identifier": "10.6084/m9.figshare.35231782.v1",
+      "identifier": "10.6084/m9.figshare.35231782",
       "relation": "isSupplementedBy",
       "scheme": "doi",
       "resource_type": "dataset"
@@ -37,7 +37,7 @@
       "resource_type": "publication-other"
     },
     {
-      "identifier": "https://github.com/PeterPonyu/tessera-st/tree/2026.12.05",
+      "identifier": "https://github.com/PeterPonyu/tessera-st/tree/2026.12.05.2",
       "relation": "isIdenticalTo",
       "scheme": "url",
       "resource_type": "software"
