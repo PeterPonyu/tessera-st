@@ -194,3 +194,6 @@ donor_exposure*.csv
 !current-release/source/src/tessera_st/data/
 !current-release/source/src/tessera_st/data/*.py
 !current-release/results/**/*.log
+
+# figure QA renders are build outputs
+revision-r1/figures/qa/png150/
