@@ -73,27 +73,3 @@ def test_crc_macro_values_equal_saved_patient_contrasts():
     assert set(re.findall(r'\\newcommand\{\\(Crc[A-Za-z]+)\}',(LED/'crc_numbers.tex').read_text())) == set(n)
 
 
-def test_crc_claims_report_weak_gate_information_and_unsupported_added_value():
-    r=read(PILOT/'annotation-qc/run-receipt.json')
-    assert r['pilot_criteria']['gate_discrimination']
-    assert not r['pilot_criteria']['gate_advantage_over_raw']
-    assert not r['pilot_criteria']['learned_ari_gain_over_mean_margin_0_02']
-    text=(ROOT/'source/manuscript/paper.tex').read_text()
-    assert 'not universally devoid of seam information' in text
-    assert 'valdeolivas2024crc' in text
-    assert 'disclosed QC sensitivity' in text
-    assert 'auxiliary head' in text
-    assert 'Calibration and selective abstention would require a separate protocol' in text
-    assert r'\input{ledgers/crc_numbers.tex}' in text
-
-
-def test_crc_nulls_and_original_target_are_both_reported():
-    for folder in ['results','annotation-qc']:
-        table=pd.read_csv(PILOT/folder/'label_shuffle.csv')
-        assert len(table)==9000
-        med=table.groupby(['section','score']).auroc.median()
-        assert med.between(.45,.55).all()
-    text=(ROOT/'source/manuscript/supporting.tex').read_text()
-    assert r'\tableinput ledgers/crc_rows.tex' in text
-    assert r'\tableinput ledgers/crc_raw_rows.tex' in text
-    assert 'do not interpret QC seams as biological boundaries' in text

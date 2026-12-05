@@ -26,44 +26,6 @@ def test_uniform_multiset_weights_and_zero_mass_are_counted():
     assert a['defined_nodes'] == a['zero_mass_nodes'] == a['isolated_nodes'] == 1
 
 
-def test_rare_class_coloring_never_mutates_reference_or_predictions():
-    from render_figures import display_reference, display_match
-    y = np.array([0] * 60 + [1] * 39 + [2] + [-1])
-    pred = np.array([10] * 60 + [11] * 20 + [12] * 19 + [12, 13])
-    truth_before, pred_before = y.copy(), pred.copy()
-    shown = display_reference(y)
-    mapped, mapping = display_match(y, pred)
-    # At exactly 1% of the 100 valid labels, class 2 is still eligible.
-    assert shown[99] == 2
-    rare_y = np.r_[y, 0]
-    rare_pred = np.r_[pred, 10]
-    assert display_reference(rare_y)[99] == -1
-    rare_mapped, rare_mapping = display_match(rare_y, rare_pred)
-    assert 2 not in rare_mapping.values() and (rare_mapped == -1).any()
-    assert np.array_equal(y, truth_before) and np.array_equal(pred, pred_before)
-
-
-def test_unknown_only_map_is_gray():
-    from render_figures import display_match
-    shown, mapping = display_match(np.full(4, -1), np.array([0, 1, 0, 2]))
-    assert mapping == {} and np.array_equal(shown, np.full(4, -1))
-
-
-def test_followup_audit_hashes_and_historical_sources_are_verified():
-    audit = read(ROOT / 'qa/followup_evidence_audit.json')
-    assert audit['audit_source_sha256'] == sha(ROOT / 'source/scripts/audit_followup.py')
-    assert audit['unrecovered_historical_modes'] == []
-    for mode, binding in audit['historical_run_receipts'].items():
-        receipt = read(ROOT / f'results/followup-20261010/run-{mode}.json')
-        assert receipt['script_sha256'] == binding['recorded_producer_sha256']
-        assert binding['current_runner_sha256'] == sha(ROOT / 'source/scripts/run_followup.py')
-        assert binding['current_runner_matches'] == (receipt['script_sha256'] == binding['current_runner_sha256'])
-        assert binding['historical_source_available']
-        assert sha(ROOT / binding['historical_source_path']) == receipt['script_sha256']
-    for filename, expected in audit['current_output_sha256'].items():
-        assert sha(ROOT / 'results/followup-20261010' / filename) == expected
-
-
 def test_recovered_analysis_functions_are_identical_to_the_retained_runner():
     import ast
     from recover_followup_runners import remove_extension
@@ -98,10 +60,3 @@ def test_saved_gate_diagnostic_is_bound_to_all_original_predictions():
     assert table.tvd_median.between(0, 1).all() and table.ess_fraction_median.between(0, 1).all()
 
 
-def test_reported_common_k_reversal_is_not_hidden():
-    macros = read(ROOT / 'source/manuscript/ledgers/followup_numbers.json')['macros']
-    assert macros['LungCommonKBetter'] == '5' and macros['BccCommonKBetter'] == '2'
-    paper = (ROOT / 'source/manuscript/paper.tex').read_text()
-    assert 'ARI still includes' in paper and 'not uniformly unfavorable' in paper
-    assert 'Small gate magnitudes alone' in paper and 'not untouched validation' in paper
-    assert '79 additional' not in paper

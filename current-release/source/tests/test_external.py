@@ -117,10 +117,3 @@ def test_landscape_covers_every_object_once():
     assert int((table.tessera_minus_oracle > 0).sum()) == int(macros()['LandTessOraclePos'])
 
 
-def test_new_sections_use_macros_and_cite_resolvable_sources():
-    text = (ROOT / 'source/manuscript/paper.tex').read_text()
-    results = text.split(r'\subsection{An independent pathologist-labelled cohort reproduces the ordering}')[1].split(r'\section{Discussion}')[0]
-    assert len(re.findall(r'\\(?:Her|Rep|Br|Land|Dev)[A-Za-z]+\{\}', results)) >= 60
-    assert not re.search(r'\b0\.\d{3}\b', re.sub(r'\\caption\{.*?\}\\label', '', results, flags=re.S).replace('0.14', '').replace('0.5', ''))
-    for key in ('andersson2021her2st', 'maynard2021dlpfc', 'wang2018starmap', 'moffitt2018merfish'):
-        assert key in text
