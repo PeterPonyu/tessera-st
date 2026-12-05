@@ -1,19 +1,21 @@
 # Tessera-ST: matched neighbourhood controls and label diagnostics for spatial encoders
 
-This repository holds Tessera-ST, a gated graph encoder for spatial molecular data, and the code of a study that asks
-what a learned spatial encoder adds beyond averaging each observation with its neighbours, and how much the construction
-of a reference annotation decides that comparison before any method is run.
+This repository holds Tessera-ST, a gated graph encoder for spatial molecular data, and the code of the article
+*Matched neighbourhood controls and annotation diagnostics for attributing the gains of spatial encoders* by Zeyu Fu,
+Tianfei Ran and Jie Li (submitted to *Frontiers in Genetics*). The study asks what a learned spatial encoder adds beyond
+averaging each observation with its neighbours, and how much the construction of a reference annotation decides that
+comparison before any method is run.
 
-## Analysis code and archives
+## Analysis code, data and archives
 
-- **Analysis code:** folder `revision-r3/` on the branch
-  [`revision-r3`](https://github.com/PeterPonyu/tessera-st/tree/revision-r3), whose README gives the commands for each
-  step: label diagnostics of reference annotations, the
-  construction-scale experiment, the prospective test, and the comparison of GraphST, STAGATE and Tessera-ST with
-  parameter-free propagation on their own graphs.
-- **Code, derived inputs and result tables:** [doi:10.5281/zenodo.24315838](https://doi.org/10.5281/zenodo.24315838).
-  The same record holds the calibration analyses of Tessera-ST with their complete source and saved results, which are
-  also at the tag [`2026.10.11-controls-audit`](https://github.com/PeterPonyu/tessera-st/tree/2026.10.11-controls-audit).
+- **Analysis code:** the branch [`revision-r3`](https://github.com/PeterPonyu/tessera-st/tree/revision-r3) (this version
+  is tag [`2026.12.05`](https://github.com/PeterPonyu/tessera-st/tree/2026.12.05)), whose README gives the commands for
+  each step: label diagnostics of reference annotations, the construction-scale experiment, the prospective test, and
+  the comparison of GraphST, STAGATE and Tessera-ST with parameter-free propagation on their own graphs.
+- **Code archive:** [doi:10.5281/zenodo.24854497](https://doi.org/10.5281/zenodo.24854497), identical to tag
+  `2026.12.05`. Earlier versions of the record also hold the complete earlier analysis archives.
+- **Data:** derived inputs, results, fit records and the source data of every figure and table, on Figshare at
+  [doi:10.6084/m9.figshare.35231782](https://doi.org/10.6084/m9.figshare.35231782).
 - **Analysis protocol** for the prospective cohorts, deposited before their expression data were downloaded:
   [doi:10.5281/zenodo.24303149](https://doi.org/10.5281/zenodo.24303149).
 
@@ -30,5 +32,5 @@ of a reference annotation decides that comparison before any method is run.
 ## Licence
 
 Author-owned code is MIT licensed ([LICENSE](LICENSE)); author-written text, tables and result aggregates are
-CC BY 4.0. This branch contains no third-party measurements, annotations or images. The archived packages record the
-source, licence and attribution of the data they contain ([LICENSING.md](LICENSING.md)).
+CC BY 4.0. This branch contains no third-party measurements, annotations or images. The analysis branch and the data
+deposit record the source, licence and attribution of the data they contain ([LICENSING.md](LICENSING.md)).
