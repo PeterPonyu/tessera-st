@@ -9,11 +9,12 @@ comparison before any method is run.
 ## Analysis code, data and archives
 
 - **Analysis code:** the branch [`revision-r3`](https://github.com/PeterPonyu/tessera-st/tree/revision-r3) (this version
-  is tag [`2026.12.05`](https://github.com/PeterPonyu/tessera-st/tree/2026.12.05)), whose README gives the commands for
+  is tag [`2026.12.05.2`](https://github.com/PeterPonyu/tessera-st/tree/2026.12.05.2)), whose README gives the commands for
   each step: label diagnostics of reference annotations, the construction-scale experiment, the prospective test, and
   the comparison of GraphST, STAGATE and Tessera-ST with parameter-free propagation on their own graphs.
-- **Code archive:** [doi:10.5281/zenodo.24854497](https://doi.org/10.5281/zenodo.24854497), identical to tag
-  `2026.12.05`. Earlier versions of the record also hold the complete earlier analysis archives.
+- **Code archive:** [doi:10.5281/zenodo.23101190](https://doi.org/10.5281/zenodo.23101190), which resolves to the latest
+  version (identical to the latest analysis tag). Earlier versions of the record also hold the complete earlier analysis
+  archives.
 - **Data:** derived inputs, results, fit records and the source data of every figure and table, on Figshare at
   [doi:10.6084/m9.figshare.35231782](https://doi.org/10.6084/m9.figshare.35231782).
 - **Analysis protocol** for the prospective cohorts, deposited before their expression data were downloaded:

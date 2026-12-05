@@ -1,7 +1,7 @@
 {
- "code_archive_doi": "10.5281/zenodo.24854497",
+ "code_archive_doi": "10.5281/zenodo.23101190",
  "data_doi": "10.6084/m9.figshare.35231782",
  "protocol_doi": "10.5281/zenodo.24303149",
- "analysis_code": "https://github.com/PeterPonyu/tessera-st/tree/2026.12.05",
+ "analysis_code": "https://github.com/PeterPonyu/tessera-st/tree/2026.12.05.2",
  "default_branch_scope": "Evaluated implementation, tests, exploratory benchmark code, design notes and the project page."
 }
