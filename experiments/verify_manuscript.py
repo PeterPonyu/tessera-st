@@ -318,7 +318,7 @@ checks.append(("R6 v2: slopes favor contiguity; only B flips; B floor is flatter
                1, 1, True))
 
 # --- numeric ties: derive hand-typed table/prose values from the JSON and require them in paper.tex
-# (red-team found the presence-only list left tables/p-values un-tied to the ledger; this closes it:
+# (the presence-only list left tables/p-values un-tied to the ledger; this closes it:
 # a wrong OR deleted value fails the check because the JSON-derived string is no longer present) ---
 _ci = sr["bootstrap_gt_contiguity"]["ci95"]
 _prt = sr["contiguity_partial_spearman_controlling"]

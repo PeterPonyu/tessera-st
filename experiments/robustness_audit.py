@@ -1,4 +1,4 @@
-"""Robustness audit of the headline law, prompted by an independent red-team review.
+"""Robustness audit of the headline law.
 
 Every number here is recomputed from the existing machine-checked artifacts (no new experiments):
 

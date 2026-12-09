@@ -1,11 +1,11 @@
 """Decoupled 2-arm follow-up to `mechanism_synth.py` -- separates LABEL SPATIAL CONTIGUITY from
-EXPRESSION<->POSITION ALIGNMENT, per the independent review's objection.
+EXPRESSION<->POSITION ALIGNMENT.
 
 `mechanism_synth.py`'s single scramble knob relocates each cell's (label, expression) pair to a
 new grid position. That simultaneously (a) breaks up the label field's spatial contiguity AND
 (b) decorrelates the k-NN neighbour graph from expression similarity, because a scrambled cell's
 spatial neighbours are no longer preferentially same-domain, so neighbour-averaged expression is
-no longer informative -- "generic spatial-signal destruction". A referee's fair objection: that
+no longer informative -- "generic spatial-signal destruction". The limitation: that
 sweep alone can't attribute the advantage to contiguity specifically rather than to this generic
 effect.
 

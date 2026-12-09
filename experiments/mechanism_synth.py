@@ -1,7 +1,7 @@
 """CAUSAL mechanism test for the law — does GT contiguity *cause* spatial-prior advantage?
 
 §6–§7 establish a CORRELATION across 11 platforms: contiguity vs spatial-prior advantage, ρ≈+0.72.
-A referee's fair objection: platforms differ in a hundred confounded ways, so correlation across them
+The limitation: platforms differ in a hundred confounded ways, so correlation across them
 cannot prove contiguity is the lever. Here we run a CONTROLLED experiment where contiguity is the ONLY
 thing that changes, and watch the advantage respond.
 

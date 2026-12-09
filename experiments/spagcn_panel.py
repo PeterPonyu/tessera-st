@@ -1,7 +1,7 @@
 """SOTA EXPANSION — add SpaGCN (the most-cited spatial-domain method) as a 7th real method.
 
-The original panel omitted SpaGCN (jianhuupenn/SpaGCN: graph-conv + spatially-aware DEC clustering). A
-referee will ask whether the most popular method overturns "no universal SOTA" or breaks the contiguity
+The original panel omitted SpaGCN (jianhuupenn/SpaGCN: graph-conv + spatially-aware DEC clustering). The
+question is whether the most popular method overturns "no universal SOTA" or breaks the contiguity
 law. We add it. Efficiently: SpaGCN is the ONLY method run here; the other methods' best-config ARIs are
 reused from the published expanded_bench.json, and SpaGCN is inserted into each platform's panel to ask:
   (1) Does SpaGCN become a universal winner? (would threaten "no universal SOTA")

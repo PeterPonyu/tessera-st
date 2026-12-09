@@ -2,7 +2,7 @@
 flip the §7 conclusions? Re-run the full 11-platform benchmark giving every method a strictly MORE
 generous, author-recommended backend, then re-derive the headline.
 
-The reviewer concern: STAGATE/SEDR/GraphST/SpaceFlow recommend **mclust** (R), not sklearn's GMM, so a
+The concern: STAGATE/SEDR/GraphST/SpaceFlow recommend **mclust** (R), not sklearn's GMM, so a
 unified GMM backend could systematically under-score them and manufacture the "no universal SOTA" /
 spatial-prior-advantage story. We answer it WITHOUT leaving the Python env: R's mclust is exactly
 BIC-selected Gaussian mixture model selection over covariance parameterizations, which sklearn

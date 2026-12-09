@@ -22,7 +22,7 @@ failure modes that flat, uniformly-smoothing encoders share:
 2. **No notion of resolution / hierarchy.** Cortex has layers *within* regions. A single-scale
    embedding clustered at one `k` cannot express nested structure.
 3. **No calibrated confidence.** Methods emit a hard label per spot with no honest statement of
-   *boundary* uncertainty — exactly where biology and reviewers care most.
+   *boundary* uncertainty — exactly where the biology matters most.
 
 Tessera targets all three with one coherent mechanism, and each piece is independently ablatable.
 

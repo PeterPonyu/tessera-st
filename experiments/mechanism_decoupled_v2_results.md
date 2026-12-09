@@ -77,8 +77,8 @@ bad metric**, not a real finding. The load-bearing comparisons:
 3. **Clean vs confounded manipulation:** the contiguity arm holds the non-spatial floor essentially
    flat (range 0.03–0.05), isolating spatial arrangement. The alignment arm's expression-swap
    destroys the recoverable signal for everyone (floor collapses by 0.36 on S1, 0.68 on S2), so its
-   shrinking advantage is substantially *generic signal loss* — precisely the confound a referee
-   worries about, and it lands on the **alignment** arm, not the contiguity arm.
+   shrinking advantage is substantially *generic signal loss* — precisely the confound to rule
+   out, and it lands on the **alignment** arm, not the contiguity arm.
 
 Cross-substrate rollup: `norm_slope_both_favor_B` = true on both; `only_B_flips_sign` = true on both
 (both priors); `B_floor_flatter_than_A` = true on both.

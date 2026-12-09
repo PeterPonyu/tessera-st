@@ -1,4 +1,4 @@
-"""STATISTICAL RIGOR for the headline law — answer the three things a reviewer will ask of an n=11
+"""STATISTICAL RIGOR for the headline law — answer the three questions to ask of an n=11
 correlational claim:
 
   (1) Uncertainty.  A point estimate Spearman ρ=+0.72 at n=11 is thin. Report a bootstrap 95% CI

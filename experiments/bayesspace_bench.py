@@ -54,7 +54,7 @@ DEPENDENCIES (the reason this is staged, not run in-place)
     native lattice, so _bayesspace.R snaps their float coordinates onto an integer grid and uses
     platform="ST" (square lattice). That snap is an APPROXIMATION of BayesSpace's intended input and is
     the main reason to sanity-check BayesSpace's per-platform output before trusting it on non-Visium
-    data --- a reviewer may (fairly) prefer BayesSpace restricted to the true-lattice platforms only.
+    data --- one may prefer BayesSpace restricted to the true-lattice platforms only.
     Set BAYESSPACE_LATTICE_ONLY=1 to run it only where a native lattice exists (DLPFC, BRCA) and skip
     the rest rather than rely on the snap.
 
