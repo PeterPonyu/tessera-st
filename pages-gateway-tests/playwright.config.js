@@ -12,7 +12,7 @@ export default defineConfig({
     ['json', { outputFile: 'test-results/results.json' }],
   ],
   use: {
-    baseURL: 'https://peterponyu.github.io',
+    channel: process.env.CHROME_CHANNEL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'off',

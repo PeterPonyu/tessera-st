@@ -1,69 +1,131 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tessera-ST · matched controls and label diagnostics</title>
-  <meta name="description" content="Public code and analysis archives for label diagnostics of spatial reference annotations and for comparing spatial encoders with parameter-free propagation on their own graphs.">
-  <meta name="robots" content="noindex, follow">
-  <link rel="canonical" href="https://peterponyu.github.io/tessera-st/">
-  <link rel="stylesheet" href="landing.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessera-ST: what learning adds to a plain average of the neighbours</title>
+<meta name="description" content="Code and protocol for comparing spatial encoders with plain averaging over the same neighbours, and for diagnosing the reference maps they are judged with.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://peterponyu.github.io/tessera-st/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tessera-ST: what learning adds to a plain average of the neighbours">
+<meta property="og:description" content="A mosaic of made-up cells to play with, the matched controls for spatial encoders, and the archives of code and protocol.">
+<meta property="og:url" content="https://peterponyu.github.io/tessera-st/">
+<meta property="og:image" content="https://peterponyu.github.io/tessera-st/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1030" media="(prefers-color-scheme: dark)">
+<script src="theme.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/tabula-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="landing.css">
 </head>
 <body>
-  <header class="ts-mast">
-    <a class="ts-mark" href="/tessera-st/">
-      <span class="ts-tile" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      Tessera-ST
-    </a>
-    <nav class="ts-nav" aria-label="Series">
-      <a href="https://peterponyu.github.io/">Homepage</a>
-      <a href="https://peterponyu.github.io/scportal/">SCPortal</a>
-      <a href="https://github.com/PeterPonyu/tessera-st">Code</a>
-    </nav>
-  </header>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <a class="name" href="#main"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="#f5b726" d="M1 1.500 10 1l.3 9-9 .4z"/><path fill="#b00d1c" d="m12 1 9 .6-.6 8.800-8.200-.3z"/><path fill="#2230a8" d="m1.400 12.200 8.800-.2-.3 9-8.300-.5z"/><path fill="#239a58" d="m12.200 12 8.700.4-.4 8.500-8.500.1z"/></svg>Tessera-ST</a>
+  <nav aria-label="On this page"><a href="#compared">Controls</a><a href="#maps">Maps</a><a href="#code">Code</a></nav>
+  <a class="home" href="https://peterponyu.github.io/">Zeyu Fu</a>
+  <button class="mode" type="button" data-theme-toggle aria-label="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3h9v18h-9z" fill="currentColor"/></svg></button>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="h">
+    <div class="floor">
+      <canvas class="stones" role="img" aria-label="A mosaic of about three thousand stones: a wavy tissue of five layers with five round islands, on a pale ground."></canvas>
+      <canvas class="over" aria-hidden="true"></canvas>
+      <button class="pin" type="button" aria-label="The chosen stone. The arrow keys move to its neighbours." aria-describedby="seen"></button>
+      <div class="plate">
+        <h1 id="h">What does learning add to a plain average?</h1>
+        <p>Each stone is a cell. A spatial encoder is a neural network that describes a cell together with its neighbours. A plain average of the same neighbours does so too, and learns nothing. Tessera-ST asks what the network adds.</p>
+        <div class="turn">
+          <label for="n">Rounds of averaging with the neighbours: <b id="nn">2</b></label>
+          <input id="n" type="range" min="0" max="6" step="1" value="2">
+          <p id="state" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    <div class="under">
+      <fieldset class="by"><legend>Colour the stones by</legend>
+        <label><input type="radio" name="by" value="groups" checked><span>groups found</span></label>
+        <label><input type="radio" name="by" value="types"><span>cell type</span></label>
+        <label><input type="radio" name="by" value="regions"><span>region</span></label>
+      </fieldset>
+      <div class="seen"><p id="seen"></p><p class="strip" aria-hidden="true"></p></div>
+      <p class="cap"><b>Drawing, not data:</b> a made-up tissue with six cell types and six regions, computed in your browser. The groups come from <span class="nb">k-means</span> on the averaged gene profiles. A tessera is one stone of a mosaic.</p>
+    </div>
+  </section>
 
-  <main class="ts-sheet">
-    <p class="ts-kicker">Public code leaf</p>
-    <h1>Matched neighbourhood controls and label diagnostics for spatial encoders</h1>
-    <p>
-      This page describes the public repository
-      <a href="https://github.com/PeterPonyu/tessera-st">PeterPonyu/tessera-st</a>.
-      The analysis code, the protocol and its departures are on the analysis branch linked below; code, derived inputs
-      and result tables are archived on Zenodo.
-    </p>
+  <section class="band" id="compared" aria-labelledby="h2">
+    <h2 id="h2">The same neighbours, with and without learning</h2>
+    <div class="sums">
+      <figure>
+        <svg viewBox="0 0 260 190" class="knot" data-w="1,1,1,1,1,1" role="img" aria-label="A stone and the six stones it touches, joined by lines of the same width"></svg>
+        <div><h3>Plain average</h3>
+        <math displaystyle="true"><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false">|</mo><msub><mi>N</mi><mi>i</mi></msub><mo stretchy="false">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi>N</mi><mi>i</mi></msub></mrow></munder><msub><mi>x</mi><mi>j</mi></msub></math>
+        <p>Every neighbour counts the same.</p></div>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 260 190" class="knot" data-w="2.8,.5,1.5,.4,2.2,.8" role="img" aria-label="The same seven stones, joined by lines of different widths"></svg>
+        <div><h3>Spatial encoder</h3>
+        <math displaystyle="true"><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi>N</mi><mi>i</mi></msub></mrow></munder><msub class="learned"><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi class="learned">W</mi><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false">)</mo></math>
+        <p>What is <b class="learned">gold</b> is learned: how much each neighbour counts and how the genes are mixed.</p></div>
+      </figure>
+    </div>
+    <p class="key">x<sub>j</sub> is the gene profile of cell j, N<sub>i</sub> the cell i with its neighbours, z<sub>i</sub> the new description of cell i, σ a fixed nonlinear function. This is one round; encoders stack a few of them.</p>
+    <div class="who">
+      <div>
+        <h3>Three encoders</h3>
+        <p><a href="https://doi.org/10.1038/s41467-023-36796-3">GraphST</a> and <a href="https://doi.org/10.1038/s41467-022-29439-6">STAGATE</a>, run unmodified through adapters, and Tessera-ST, a gated graph encoder.</p>
+      </div>
+      <div>
+        <h3>Controls matched to each of them</h3>
+        <ul>
+          <li>Averaging on the encoder’s own graph, for as many rounds as it passes messages, without any parameter.</li>
+          <li>A neighbourhood mean that is tuned as well: its settings are chosen on other patients, by the same rule as those of the encoder.</li>
+          <li>The encoder with parts removed. One version keeps the spatial positives, the neighbours that training pulls together, but passes no messages.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-    <h2>What the code does</h2>
-    <p>
-      It asks what a learned spatial encoder adds beyond averaging each observation with its neighbours, and how much
-      the construction of a reference annotation decides that comparison before any method is run.
-    </p>
-    <ul>
-      <li>Label diagnostics from a reference annotation and its coordinates: chance-corrected homophily across scales, label informativeness, a label correlation length, and how well each observation's own expression predicts its label</li>
-      <li>Tuned neighbourhood-mean controls, selected on other patients with the same rule as each encoder's settings</li>
-      <li>Parameter-free propagation on each encoder's own graph, matched to its message-passing depth</li>
-      <li>Unmodified runs of GraphST and STAGATE through adapters, beside the Tessera-ST gated graph encoder</li>
-      <li>Component removals for all three encoders, including spatial positives without message passing</li>
-    </ul>
-    <p class="mute">
-      Tessera-ST is one of the three encoders compared.
-    </p>
+  <section class="maps" id="maps" aria-labelledby="h3">
+    <div class="ask"><h2 id="h3">How much does the map decide?</h2>
+    <p>Methods are judged against a reference annotation, a map that gives every cell a label. Here are two maps of the same made-up tissue. Neighbours with the same label are joined into one stone. The maps and the curves below them are <b>drawings, not data</b>.</p></div>
+    <figure><canvas class="map" data-by="regions" role="img" aria-label="The map of regions: a few large stones, one for each layer and island"></canvas><figcaption><h3>A map of regions</h3><p>Two neighbours nearly always share a label.</p></figcaption></figure>
+    <figure><canvas class="map" data-by="types" role="img" aria-label="The map of cell types: many small stones, each a few cells large"></canvas><figcaption><h3>A map of cell types</h3><p>Two neighbours share a label somewhat more often than by chance.</p></figcaption></figure>
+    <div class="chart"><h3>Agreement of the groups with each map</h3><svg id="c1" role="img"></svg><p>In this made-up tissue, averaging brings the groups closer to the map of regions and away from the map of cell types. The study asks how much the choice of the map decides in real tissue, before any method is run. The gold line marks the rounds chosen above.</p></div>
+    <div class="chart"><h3>Same label at a distance, beyond chance</h3><svg id="c2" role="img"></svg><p>The two maps differ before anything is computed from the genes. On the map of regions a label reaches several cells far, on the map of cell types not even to the next cell.</p></div>
+    <h3 class="four">Four questions to a map, before any method is run</h3>
+    <dl>
+      <div><dt>Homophily across scales</dt><dd>How often do two cells at a given distance carry the same label, beyond chance?</dd></div>
+      <div><dt>Label informativeness</dt><dd>How much does the label of a neighbour tell about a cell’s own?</dd></div>
+      <div><dt>Correlation length</dt><dd>Over what distance do labels stay alike?</dd></div>
+      <div><dt>Own expression</dt><dd>How well do a cell’s own genes, without its neighbours, predict its label?</dd></div>
+    </dl>
+  </section>
 
-    <h2>Code and archives</h2>
-    <p><a href="https://github.com/PeterPonyu/tessera-st/tree/revision-r3/revision-r3">Analysis code, protocol and departures</a><br>
-      <a href="https://doi.org/10.5281/zenodo.23101190">Zenodo archive of the code</a><br>
-      <a href="https://doi.org/10.5281/zenodo.24303149">Analysis protocol, deposited before the prospective cohorts&#8217; expression data were downloaded</a></p>
-    <pre>git clone https://github.com/PeterPonyu/tessera-st
+  <section class="code" id="code" aria-labelledby="h4">
+    <h2 id="h4">Code, protocol and citation</h2>
+    <div>
+      <ul class="links">
+        <li><a href="https://github.com/PeterPonyu/tessera-st/tree/revision-r3/revision-r3">Analysis code, protocol and departures</a><span>on the analysis branch of the <a href="https://github.com/PeterPonyu/tessera-st">repository</a></span></li>
+        <li><a href="https://doi.org/10.5281/zenodo.23101190">Zenodo archive of the code</a><span>with derived inputs and result tables</span></li>
+        <li><a href="https://doi.org/10.5281/zenodo.24303149">Analysis protocol</a><span>deposited before the prospective cohorts’ expression data were downloaded</span></li>
+      </ul>
+      <p>The code is under the MIT licence, the author’s texts and tables under CC BY 4.0.</p>
+    </div>
+    <div>
+      <div class="copyable"><pre id="git" tabindex="0">git clone https://github.com/PeterPonyu/tessera-st
 cd tessera-st
-git checkout revision-r3</pre>
-    <p class="mute">
-      The repository README lists the commands for each step, from the saved result tables to complete refits.
-      Complete refits need the public source data; the README explains how to obtain and check them.
-    </p>
-
-    <p class="ts-foot">
-      Source:
-      <a href="https://github.com/PeterPonyu/tessera-st">github.com/PeterPonyu/tessera-st</a>.
-    </p>
-  </main>
+git checkout revision-r3</pre><button type="button" data-copy="git">Copy</button></div>
+      <p>The README there lists the commands for each step, from the saved result tables to complete refits. Complete refits need the public source data; the README explains how to obtain and check them.</p>
+      <h3>How to cite</h3>
+      <div class="copyable"><p id="cite">Fu, Z. (2026). Matched neighbourhood controls and annotation diagnostics for attributing the gains of spatial encoders: source code. Zenodo. https://doi.org/<wbr>10.5281/<wbr>zenodo.23101190</p><button type="button" data-copy="cite">Copy</button></div>
+    </div>
+  </section>
+</main>
+<footer class="foot"><a href="https://peterponyu.github.io/">Zeyu Fu</a><a href="https://peterponyu.github.io/scportal/">SCPortal</a><a href="https://github.com/PeterPonyu/tessera-st/tree/site-2026-12">Earlier version of this site</a><a href="fonts/OFL.txt">Licence of the fonts</a></footer>
+<script src="mosaic.js"></script>
+<script src="page.js"></script>
 </body>
 </html>

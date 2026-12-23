@@ -28,7 +28,9 @@ comparison before any method is run.
   label-contiguity analysis that the study does not rely on.
 - `DESIGN.md`, `BASELINE_REFERENCES.md` and `ALLOWED_BASELINE_CONTEXTS.md`: design notes and the clean-room boundary
   for the baseline methods, which are run from their own repositories through adapters.
-- `pages-landing/` and `pages-gateway-tests/`: the project page and its checks.
+- `pages-landing/`: the project page (https://peterponyu.github.io/tessera-st/), plain HTML, CSS and JavaScript without a build.
+  `mosaic.js` computes the made-up tissue and `page.js` draws it; the drawings hold no data. `pages-gateway-tests/` holds its
+  browser tests.
 
 ## Licence
 

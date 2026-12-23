@@ -52,7 +52,7 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
 
-      - name: Run Tessera-ST landing policy suite
+      - name: Run the page tests
         run: npm test
 
       - name: Upload Playwright report

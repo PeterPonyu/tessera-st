@@ -1,26 +1,15 @@
-# Tests of the Tessera-ST Pages leaf (Playwright)
+# Tests of the page
 
-Browser tests for this repository's GitHub Pages leaf only (`https://peterponyu.github.io/tessera-st/`). Other sites
-are not crawled.
+Playwright opens https://peterponyu.github.io/tessera-st/ and checks that
 
-## What is checked
-
-| Check | Rule |
-|---|---|
-| Home | HTTP 200 |
-| Heading | The main heading is descriptive, not a marketing phrase |
-| Content | No result values; the list of checked tokens is in `sites.mjs` |
-| Retired routes | `/results/`, `/methods/`, `/evidence/` and `/claims/` return the custom 404 page |
-| Header | Sticky header with links to Homepage and SCPortal |
-| Layout | No horizontal overflow at 1280 px and 390 px |
-| Citation and venue text | No journal or citation material on the page |
-| Links | The public `PeterPonyu/tessera-st` repository; no link to a listed private repository; no article DOI |
-
-## Run locally
+- the page opens, all links that matter are there, and the retired addresses `/results/`, `/methods/`, `/evidence/` and `/claims/` show the 404 page;
+- nothing is on the page that must stay out: results, local paths, private repositories, other DOIs than the archives and the two published methods;
+- the mosaic works by keyboard, has a text, and the page does not scroll sideways on a phone.
 
 ```bash
 cd pages-gateway-tests
 npm ci
 npx playwright install chromium
 npm test
+SITE_URL=http://127.0.0.1:8000/tessera-st/ npm test   # a local copy
 ```

@@ -2,7 +2,7 @@
   "name": "tessera-st-pages-landing-tests",
   "version": "1.0.0",
   "private": true,
-  "description": "Browser policy gate for the Tessera-ST GitHub Pages code leaf",
+  "description": "Browser tests of the Tessera-ST page: links, privacy, accessibility",
   "type": "module",
   "scripts": {
     "test": "playwright test",

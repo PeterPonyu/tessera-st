@@ -21,14 +21,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Fail closed if landing carries result tokens
+      # The site is the folder pages-landing/ as it stands. This step only makes sure that no result went in.
+      - name: Check the pages
         run: |
-          set -euo pipefail
-          test -f pages-landing/index.html
-          test -f pages-landing/404.html
-          if grep -ERi 'unpublished results|Spearman|[[:space:]]rho[[:space:]=]|0\.022|0\.931|ARI 0\.|causal law|32×32' pages-landing/; then
-            echo 'pages-landing must stay a code description (no result tokens)' >&2
-            exit 1
+          for page in index.html 404.html .nojekyll; do
+            test -f "pages-landing/$page" || { echo "missing: pages-landing/$page"; exit 1; }
+          done
+          for page in results methods evidence claims; do
+            test ! -e "pages-landing/$page" || { echo "pages-landing/$page must not be published"; exit 1; }
+          done
+          if grep -rnIiE 'unpublished results|Spearman|[[:space:]]rho[[:space:]=]|0\.022|0\.931|ARI 0\.|causal law|32×32|/home/[a-z]|github\.com/PeterPonyu/HetCLOP' pages-landing --include='*.html' --include='*.js' --include='*.css'; then
+            echo "The lines above must not be on the site."; exit 1
           fi
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
