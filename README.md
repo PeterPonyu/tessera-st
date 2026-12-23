@@ -2,7 +2,7 @@
 
 This repository holds Tessera-ST, a gated graph encoder for spatial molecular data, and the code of the article
 *Matched neighbourhood controls and annotation diagnostics for attributing the gains of spatial encoders* by Zeyu Fu,
-Tianfei Ran and Jie Li (submitted to *Frontiers in Genetics*). The study asks what a learned spatial encoder adds beyond
+Tianfei Ran and Jie Li. The study asks what a learned spatial encoder adds beyond
 averaging each observation with its neighbours, and how much the construction of a reference annotation decides that
 comparison before any method is run.
 
