@@ -2,9 +2,8 @@
 
 This repository holds Tessera-ST, a gated graph encoder for spatial molecular data, and the code of the article
 *Matched neighbourhood controls and annotation diagnostics for attributing the gains of spatial encoders* by Zeyu Fu,
-Tianfei Ran and Jie Li. The study asks what a learned spatial encoder adds beyond
-averaging each observation with its neighbours, and how much the construction of a reference annotation decides that
-comparison before any method is run.
+Tianfei Ran and Jie Li. The study compares learned spatial encoders with matched
+averages over the same neighbours and quantifies how the construction of a reference annotation affects this comparison.
 
 ## Analysis code, data and archives
 
@@ -24,13 +23,11 @@ comparison before any method is run.
 
 - `src/tessera_st/`: the evaluated Tessera-ST implementation (gated message passing, contrastive objective and data
   adapters), with tests in `tests/`.
-- `experiments/`: exploratory benchmark code from the development of Tessera-ST, including an unpublished
-  label-contiguity analysis that the study does not rely on.
-- `DESIGN.md`, `BASELINE_REFERENCES.md` and `ALLOWED_BASELINE_CONTEXTS.md`: design notes and the clean-room boundary
-  for the baseline methods, which are run from their own repositories through adapters.
+- `experiments/`: exploratory benchmark code from the development of Tessera-ST.
+- `DESIGN.md`, `BASELINE_REFERENCES.md` and `ALLOWED_BASELINE_CONTEXTS.md`: design notes and the rules for the baseline
+  methods, which are run from their own repositories through adapters.
 - `pages-landing/`: the project page (https://peterponyu.github.io/tessera-st/), plain HTML, CSS and JavaScript without a build.
-  `mosaic.js` computes the made-up tissue and `page.js` draws it; the drawings hold no data. `pages-gateway-tests/` holds its
-  browser tests.
+  `mosaic.js` simulates the tissue and `page.js` draws it. `pages-gateway-tests/` holds its browser tests.
 
 ## Licence
 

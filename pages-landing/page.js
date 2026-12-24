@@ -49,15 +49,15 @@ function look() {
   pin.style.transform = `translate(${(c.x - X0) * s}px,${(innerWidth >= 900 ? 0 : plate.offsetHeight) + (c.y - Y0) * s}px)`;
   const sum = new Float64Array(K); for (const [t, p] of T) sum[M.types[t.i]] += p; const order = [...sum.keys()].filter((k) => sum[k] > 0).sort((a, b) => sum[b] - sum[a]), N = 28, take = order.map((k) => floor(sum[k] * N)); let rest = N - take.reduce((a, b) => a + b, 0); order.map((k, i) => [sum[k] * N % 1, i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rest-- > 0) take[i]++; });
   $('.strip').innerHTML = n ? order.map((k, i) => `<i style="--c:var(--c${k})"></i>`.repeat(take[i])).join('') : `<i style="--c:var(--c${order[0]})"></i>`;
-  $('#seen').textContent = n ? `The average of the outlined stone takes in ${T.length} stones. Their cell types, by weight:` : `Without averaging, the outlined stone stands for itself, a ${NAMES[order[0]]} cell:`; pin.setAttribute('aria-valuetext', '');
+  $('#seen').textContent = n ? `Average over ${T.length} cells. Cell types by weight:` : `No averaging, one ${NAMES[order[0]]} cell:`; pin.setAttribute('aria-valuetext', '');
 }
 const where = (e) => { const r = stones.getBoundingClientRect(); return [(e.clientX - r.left) / s + X0, (e.clientY - r.top) / s + Y0]; };
 const near = (x, y) => { let b = S * 1.6, i = -1; for (const c of M.around(x, y, b)) { const d = hypot(c.x - x, c.y - y); if (d < b) { b = d; i = c.i; } } if (i >= 0 && i !== at) { at = i; look(); } };
 over.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') near(...where(e)); }); over.addEventListener('click', (e) => near(...where(e)));
 pin.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); const c = cells[at]; let b = 0, i = -1; for (const j of c.near) { const o = cells[j], l = hypot(o.x - c.x, o.y - c.y); if (!l) continue; const v = ((o.x - c.x) * d[0] + (o.y - c.y) * d[1]) / l; if (v > b) { b = v; i = j; } } if (i >= 0 && b > .6) { at = i; look(); } });
 
-const SAY = ['No averaging. The groups are the cell types, scattered through the tissue.', 'Each stone averages itself and the stones it touches. The layers come through.', 'The average reaches two stones far. Most single cells have sunk into their layer.'];
-function state() { $('#nn').textContent = n; $('#state').textContent = SAY[n] || `The average reaches ${WORDS[n]} stones far. The groups are now the regions of the tissue, no longer its cell types.`; range.setAttribute('aria-valuetext', `${WORDS[n]} round${n === 1 ? '' : 's'}`); }
+const SAY = ['No averaging: the clusters follow the cell types.', 'Average over each cell and its direct neighbours: the layers become visible.', 'Average over two steps: most cells are assigned to their layer.'];
+function state() { $('#nn').textContent = n; $('#state').textContent = SAY[n] || `Average over ${WORDS[n]} steps: the clusters follow the regions instead of the cell types.`; range.setAttribute('aria-valuetext', `${WORDS[n]} round${n === 1 ? '' : 's'}`); }
 range.addEventListener('input', () => { n = +range.value; if (by !== 'groups') { by = 'groups'; $('[value=groups]').checked = true; } state(); turn(); look(); curves(); });
 $$('[name=by]').forEach((r) => r.addEventListener('change', () => { by = r.value; turn(); }));
 
@@ -77,8 +77,8 @@ function chart(svg, A, B, step, name, mark, most, ends) {
   svg.innerHTML = o + line(A, '') + line(B, 'ty') + ends(X, Y);
 }
 function curves() {
-  const A = M.withRegions, B = M.withTypes; chart($('#c1'), A, B, 1, 'rounds of averaging', n, 'identical', (X, Y) => `<text x="${X(6)}" y="${Y(A[6]) - 12}" text-anchor="end">with the map of regions</text><text x="${X(6)}" y="${Y(B[6]) - 12}" text-anchor="end">with the map of cell types</text>`); $('#c1').setAttribute('aria-label', 'Line chart. With more rounds of averaging, the agreement with the map of regions rises from low to high, and the agreement with the map of cell types falls from high to low.');
-  const P = same.regions, Q = same.types; chart($('#c2'), P, Q, 2, 'distance between two cells, in stones', -1, 'always', (X, Y) => `<text x="${X(3) + 14}" y="${Y(P[3]) - 8}">regions</text><text x="${X(1) + 12}" y="${Y(Q[1]) - 14}">cell types</text>`); $('#c2').setAttribute('aria-label', 'Line chart. On the map of regions, close cells mostly carry the same label and the likeness fades over about ten stones. On the map of cell types it is low even between neighbours.');
+  const A = M.withRegions, B = M.withTypes; chart($('#c1'), A, B, 1, 'rounds of averaging', n, 'identical', (X, Y) => `<text x="${X(6)}" y="${Y(A[6]) - 12}" text-anchor="end">with the regions</text><text x="${X(6)}" y="${Y(B[6]) - 12}" text-anchor="end">with the cell types</text>`); $('#c1').setAttribute('aria-label', 'Line chart. With more rounds of averaging, the agreement with the regions rises from low to high, and the agreement with the cell types falls from high to low.');
+  const P = same.regions, Q = same.types; chart($('#c2'), P, Q, 2, 'distance between two cells, in cell widths', -1, 'always', (X, Y) => `<text x="${X(3) + 14}" y="${Y(P[3]) - 8}">regions</text><text x="${X(1) + 12}" y="${Y(Q[1]) - 14}">cell types</text>`); $('#c2').setAttribute('aria-label', 'Line chart. With regions, close cells mostly carry the same label, and the agreement fades over about ten cells. With cell types it is low even between neighbours.');
 }
 
 /* six stones around one, with links as wide as their weight */

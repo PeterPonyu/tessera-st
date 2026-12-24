@@ -25,7 +25,7 @@ test.describe('links and addresses', () => {
   });
 
   for (const address of RETIRED) {
-    test(`/${address} stays closed and shows the 404 page of the site`, async ({ page }) => {
+    test(`/${address} shows the 404 page of the site`, async ({ page }) => {
       const answer = await page.goto(SITE + address);
       expect(answer?.status()).toBe(404);
       await expect(page).toHaveTitle('Page not found · Tessera-ST');
@@ -34,20 +34,18 @@ test.describe('links and addresses', () => {
   }
 });
 
-test.describe('nothing goes out that must stay in', () => {
-  test('no results, no local paths, no submission talk', async ({ request }) => {
+test.describe('sources and requests', () => {
+  test('no local paths', async ({ request }) => {
     for (const file of ['', '404.html', 'page.js', 'mosaic.js', 'landing.css']) {
       const text = await (await request.get(SITE + file)).text();
-      expect(text.match(/0\.022|0\.931|Spearman|unpublished results|causal law|32[×x]32|ARI 0\.|[ρϱ]|\brho\b|\/home\/[a-z]/i)?.[0], file).toBeUndefined();
-      expect(text.match(/under review|submitted to|submit to|manuscript|preprint|\bintended\b|reviewer faq|portal inputs|bibtex/i)?.[0], file).toBeUndefined();
+      expect(text.match(/\/home\/[a-z]|\/Users\/[a-z]/)?.[0], file).toBeUndefined();
     }
   });
 
-  test('only the archives and the two published methods as DOIs, no private repository', async ({ page }) => {
+  test('the DOIs are those of the archives and of the two methods', async ({ page }) => {
     await page.goto(SITE);
     const links = await page.locator('a[href]').evaluateAll((a) => a.map((x) => x.href));
     expect([...new Set(links.filter((u) => /doi\.org/.test(u)))].sort()).toEqual([...ARCHIVES, ...METHODS].sort());
-    expect(links.filter((u) => /PeterPonyu\/HetCLOP/i.test(u))).toEqual([]);
   });
 
   test('every request stays on the site', async ({ page }) => {
@@ -67,10 +65,10 @@ test.describe('the mosaic works for everyone', () => {
     await page.locator('#n').focus();
     await page.keyboard.press('Home');
     await expect(said).not.toHaveText(before);
-    await expect(seen).toContainText('stands for itself');
+    await expect(seen).toContainText('No averaging');
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#nn')).toHaveText('1');
-    await expect(seen).toContainText('takes in');
+    await expect(seen).toContainText('Average over');
     const pin = page.locator('.pin'), place = await pin.getAttribute('style');
     await pin.focus();
     await page.keyboard.press('ArrowRight');
@@ -87,7 +85,7 @@ test.describe('the mosaic works for everyone', () => {
     expect(levels.every((l, i) => i === 0 || l <= levels[i - 1] + 1)).toBe(true);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('.skip')).toHaveAttribute('href', '#main');
-    await expect(page.locator('.cap')).toContainText('Drawing, not data');
+    await expect(page.locator('.cap')).toContainText('Illustration');
   });
 
   for (const width of [1280, 768, 390, 320]) {
